@@ -1,4 +1,4 @@
- package com.dev.fxwatch.core.network.di
+package com.dev.fxwatch.core.network.di
 
 import com.dev.fxwatch.core.network.BuildConfig
 import com.dev.fxwatch.core.network.FrankfurterApi
