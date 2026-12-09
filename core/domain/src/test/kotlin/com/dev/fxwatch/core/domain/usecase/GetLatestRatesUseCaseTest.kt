@@ -1,5 +1,6 @@
 package com.dev.fxwatch.core.domain.usecase
 
+import com.dev.fxwatch.core.domain.model.Cached
 import com.dev.fxwatch.core.domain.model.ExchangeRate
 import com.dev.fxwatch.core.domain.result.DomainError
 import com.dev.fxwatch.core.domain.result.DomainResult
@@ -25,7 +26,7 @@ class GetLatestRatesUseCaseTest {
         val gbp = rate("GBP", "0.86")
         repository.latestRates = mapOf("EUR" to listOf(usd, aave, gbp))
 
-        assertEquals(DomainResult.Success(listOf(aave, gbp, usd)), useCase("EUR"))
+        assertEquals(DomainResult.Success(Cached(listOf(aave, gbp, usd))), useCase("EUR"))
     }
 
     @Test
@@ -33,12 +34,21 @@ class GetLatestRatesUseCaseTest {
         val usd = rate("USD", "1.08")
         repository.latestRates = mapOf("EUR" to listOf(rate("EUR", "1"), usd))
 
-        assertEquals(DomainResult.Success(listOf(usd)), useCase("EUR"))
+        assertEquals(DomainResult.Success(Cached(listOf(usd))), useCase("EUR"))
     }
 
     @Test
     fun `returns an empty list when the base has no rates`() = runTest {
-        assertEquals(DomainResult.Success(emptyList<ExchangeRate>()), useCase("XYZ"))
+        assertEquals(DomainResult.Success(Cached(emptyList<ExchangeRate>())), useCase("XYZ"))
+    }
+
+    @Test
+    fun `keeps the refresh error of cached rates`() = runTest {
+        val usd = rate("USD", "1.08")
+        repository.latestRates = mapOf("EUR" to listOf(usd, rate("EUR", "1")))
+        repository.refreshError = DomainError.Network
+
+        assertEquals(DomainResult.Success(Cached(listOf(usd), refreshError = DomainError.Network)), useCase("EUR"))
     }
 
     @Test

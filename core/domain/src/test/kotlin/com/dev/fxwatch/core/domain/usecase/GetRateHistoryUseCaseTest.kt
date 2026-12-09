@@ -1,5 +1,6 @@
 package com.dev.fxwatch.core.domain.usecase
 
+import com.dev.fxwatch.core.domain.model.Cached
 import com.dev.fxwatch.core.domain.model.HistoryPeriod
 import com.dev.fxwatch.core.domain.model.RateHistory
 import com.dev.fxwatch.core.domain.model.RatePoint
@@ -44,7 +45,7 @@ class GetRateHistoryUseCaseTest {
         )
         repository.history = RateHistory("EUR", "AED", points)
 
-        val history = useCase("EUR", "AED", HistoryPeriod.WEEK).getOrNull()
+        val history = useCase("EUR", "AED", HistoryPeriod.WEEK).getOrNull()?.data
 
         assertEquals(listOf(today.minusDays(2), today.minusDays(1), today), history?.points?.map { it.date })
         assertEquals(point(today, "4.30"), history?.latest)
@@ -54,8 +55,19 @@ class GetRateHistoryUseCaseTest {
     fun `empty history has no latest point`() = runTest {
         val result = useCase("EUR", "AED", HistoryPeriod.YEAR)
 
-        assertEquals(DomainResult.Success(RateHistory("EUR", "AED", emptyList())), result)
-        assertNull(result.getOrNull()?.latest)
+        assertEquals(DomainResult.Success(Cached(RateHistory("EUR", "AED", emptyList()))), result)
+        assertNull(result.getOrNull()?.data?.latest)
+    }
+
+    @Test
+    fun `keeps the refresh error of the cached history`() = runTest {
+        repository.history = RateHistory("EUR", "AED", listOf(point(today, "4.30")))
+        repository.refreshError = DomainError.Network
+
+        val result = useCase("EUR", "AED", HistoryPeriod.WEEK).getOrNull()
+
+        assertEquals(DomainError.Network, result?.refreshError)
+        assertEquals(listOf(point(today, "4.30")), result?.data?.points)
     }
 
     @Test

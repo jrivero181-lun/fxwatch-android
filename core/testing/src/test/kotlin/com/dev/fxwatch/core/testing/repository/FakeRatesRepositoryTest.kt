@@ -1,5 +1,6 @@
 package com.dev.fxwatch.core.testing.repository
 
+import com.dev.fxwatch.core.domain.model.Cached
 import com.dev.fxwatch.core.domain.model.Currency
 import com.dev.fxwatch.core.domain.model.CurrencyType
 import com.dev.fxwatch.core.domain.model.RateHistory
@@ -25,7 +26,7 @@ class FakeRatesRepositoryTest {
 
         val result = repository.getRateHistory("EUR", "AED", from = day.plusDays(2), to = day.plusDays(4))
 
-        assertEquals(DomainResult.Success(RateHistory("EUR", "AED", (2L..4L).map(::point))), result)
+        assertEquals(DomainResult.Success(Cached(RateHistory("EUR", "AED", (2L..4L).map(::point)))), result)
     }
 
     @Test
@@ -34,7 +35,7 @@ class FakeRatesRepositoryTest {
 
         val result = repository.getRateHistory("USD", "GBP", day, day)
 
-        assertEquals(DomainResult.Success(RateHistory("USD", "GBP", listOf(point(0)))), result)
+        assertEquals(DomainResult.Success(Cached(RateHistory("USD", "GBP", listOf(point(0))))), result)
     }
 
     @Test
@@ -42,7 +43,31 @@ class FakeRatesRepositoryTest {
         val aave = Currency(code = "AAVE", name = "Aave", symbol = "AAVE", type = CurrencyType.CRYPTO)
         repository.currencies = listOf(aave)
 
-        assertEquals(DomainResult.Success(listOf(aave)), repository.getCurrencies())
+        assertEquals(DomainResult.Success(Cached(listOf(aave))), repository.getCurrencies())
+    }
+
+    @Test
+    fun `refreshError is copied into every cached result`() = runTest {
+        repository.refreshError = DomainError.Network
+
+        val results = listOf(
+            repository.getCurrencies(),
+            repository.getLatestRates("EUR"),
+            repository.getRateHistory("EUR", "AED", day, day)
+        )
+
+        assertEquals(
+            List(results.size) { DomainError.Network },
+            results.map { (it as DomainResult.Success).data.refreshError }
+        )
+    }
+
+    @Test
+    fun `error wins over refreshError`() = runTest {
+        repository.refreshError = DomainError.Network
+        repository.error = DomainError.Server(500)
+
+        assertEquals(DomainResult.Failure(DomainError.Server(500)), repository.getLatestRates("EUR"))
     }
 
     @Test
