@@ -6,12 +6,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
-/**
- * Room with KSP (never kapt) for Android library modules.
- *
- * Exported schemas go to `<module>/schemas/`, so every database version is committed and
- * migrations can be tested against it.
- */
+/** Room with KSP (never kapt); schemas are exported to `<module>/schemas/`. */
 class RoomConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {

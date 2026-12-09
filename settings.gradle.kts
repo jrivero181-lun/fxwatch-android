@@ -29,6 +29,7 @@ rootProject.name = "FxWatch"
 include(":app")
 include(":core:data")
 include(":core:domain")
+include(":core:network")
 include(":core:testing")
 include(":feature:rates")
 include(":feature:converter")
