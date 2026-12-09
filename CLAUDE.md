@@ -4,11 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-The domain layer (`:core:domain`) and its test support (`:core:testing`) are done. The Hilt foundation is in place (spec 01). `:core:data` only holds the `Clock` and dispatcher bindings so far: there are no repositories yet, so a use case that needs one can't be injected. The feature modules are still empty. `:app` has `FxWatchApplication` (`@HiltAndroidApp`) and still holds the template `MainActivity` (`Greeting`) and the Material 3 theme in `ui/theme/`; treat that as a placeholder to replace, not a pattern to follow.
+The domain layer (`:core:domain`) and its test support (`:core:testing`) are done. The Hilt foundation is in place (spec 01). The offline-first `RatesRepository` is done (spec 02): `:core:network` talks to the Frankfurter API v2, `:core:database` holds Room, and `:core:data` binds `OfflineFirstRatesRepository`. `FavoritesRepository` has no implementation yet, so `ToggleFavoriteUseCase` can't be injected. The feature modules are still empty. `:app` has `FxWatchApplication` (`@HiltAndroidApp`) and still holds the template `MainActivity` (`Greeting`) and the Material 3 theme in `ui/theme/`; treat that as a placeholder to replace, not a pattern to follow.
 
 Modules:
 - `:core:domain`, `:core:testing`: pure Kotlin/JVM (`fxwatch.jvm.library`). No Android allowed.
-- `:core:data`: Android library + Hilt (`fxwatch.android.library`, `fxwatch.android.hilt`). Holds `ClockModule` and `DispatchersModule` in `di/`.
+- `:core:network`: Android library + Hilt + kotlinx.serialization. Retrofit API, DTOs and `NetworkModule`.
+- `:core:database`: Android library + Hilt + Room (`fxwatch.android.room`). Entities, DAOs, `FxWatchDatabase` and `DatabaseModule`.
+- `:core:data`: Android library + Hilt (`fxwatch.android.library`, `fxwatch.android.hilt`). Mappers, `dataCall`, repositories and the `ClockModule`, `DispatchersModule` and `RepositoryModule` bindings.
 - `:feature:rates`, `:feature:converter`: Android library + Compose + Hilt (`fxwatch.android.feature`), which already depends on `:core:domain` and, for tests, `:core:testing`. Features don't depend on each other; `:app` integrates them. Both empty.
 
 When adding features, put code in the corresponding module, not in `:app`. A new module only needs a `build.gradle.kts` applying a convention plugin (plus `android { namespace }` for Android modules) and an `include` in `settings.gradle.kts`.
@@ -18,6 +20,7 @@ When adding features, put code in the corresponding module, not in `:app`. A new
 Models mirror the API objects but are not DTOs; parsing belongs to the data layer. Use cases: one class per action, with a single `operator fun invoke`.
 
 Decisions to keep:
+- **Cached results:** `RatesRepository` returns `DomainResult<Cached<T>>`. `Cached.refreshError` is set when the network refresh failed and the cache was served, so the UI can warn without losing the data. `Failure` means there was no cache either.
 - **Errors:** use `DomainResult`, not `kotlin.Result`, which only carries an untyped `Throwable`. Repositories return `DomainResult` and must not throw for expected failures. The data layer is the only place that maps exceptions (`IOException`, HTTP codes) to `DomainError.Data`. Don't use `runCatching` for that, since it swallows `CancellationException`; rethrow it. Programming errors (e.g. rates with mixed bases) still throw (`require`).
 - **Adding a `DomainError` breaks every exhaustive `when` on it.** This is intended: the compiler then points to every place that must handle the new case.
 - **Money is `BigDecimal`, dates are `java.time.LocalDate`.** `ConvertAmountUseCase` divides with `MathContext.DECIMAL64` (16 significant digits, `HALF_EVEN`). Rounding for display (2 decimals, or each currency's own) belongs to presentation, not the domain.
@@ -30,11 +33,34 @@ Decisions to keep:
 
 - The fakes have their own tests (`FakeRatesRepositoryTest`), because other tests rely on them honoring the repository contracts. Update those tests when a fake changes.
 
-### Next: the data layer and feature ViewModels
+### :core:network (`com.dev.fxwatch.core.network`)
 
-Network, storage, repositories, ViewModels and `@TestInstallIn` fakes are not implemented yet. The ordered plan and its status are in the `di-data-layer-plan` skill (`.claude/skills/di-data-layer-plan/SKILL.md`). Load it before starting this work.
+- `retrofit` and `kotlinx-serialization-json` are `api`: `FrankfurterApi` throws `HttpException` and the DTOs are `@Serializable`.
+- Rates are `BigDecimal` read from the literal JSON number (`BigDecimalSerializer`), never through `Double`.
+- The base URL is `BuildConfig.FRANKFURTER_BASE_URL`. Body logging is added only in debug builds.
+- The serialization plugin is applied with `pluginManager.apply(...)` after the `plugins {}` block, because it's only on the classpath through build-logic.
 
-Dependency direction: `:app` → `:feature:*` → `:core:domain` ← `:core:data` ← `:app`. Domain depends on nothing, and features never see the data layer.
+### :core:database (`com.dev.fxwatch.core.database`)
+
+- One Room database for rates, currencies and favorites. `rates` holds both the latest rates and the history (PK `base, quote, date`).
+- `LocalDate` and `BigDecimal` are stored as text. Never use `REAL` for money.
+- Schemas are exported to `core/database/schemas/` and committed. There is no `fallbackToDestructiveMigration`, because favorites are user data: every version bump needs a migration.
+- `room-runtime` is `api`, because `:core:data` runs transactions on `FxWatchDatabase`.
+
+### :core:data (`com.dev.fxwatch.core.data`)
+
+- Only this module sees DTOs and entities. Mappers, repositories and modules are `internal`.
+- `dataCall` (`error/`) is the only place that maps exceptions to `DomainError.Data`.
+- `OfflineFirstRatesRepository` always tries the network first and always answers from Room.
+- Tests run on Robolectric with an in-memory database: `setQueryCoroutineContext(testDispatcher)` plus `allowMainThreadQueries()`, and a `FakeFrankfurterApi`.
+
+### Pending work
+
+1. **Favorites:** `FavoritesRepositoryImpl` on top of `FavoritesDao` (Room, not DataStore), `@Singleton`, bound in `RepositoryModule`.
+2. **Features:** `@HiltViewModel` + `@Inject constructor(useCases…)`. `:feature:rates` uses MVVM + UDF and `:feature:converter` uses MVI. They depend only on `:core:domain`. Their tests build the ViewModel by hand with fakes and `MainDispatcherRule`.
+3. **`:app`:** instrumented tests replace `RepositoryModule` with `@TestInstallIn` modules that bind the fakes.
+
+Dependency direction: `:app` → `:feature:*` → `:core:domain` ← `:core:data` ← `:app`, and `:core:data` → `:core:network`, `:core:database`. Domain depends on nothing, features never see the data layer, and network and database don't depend on domain or on each other.
 
 ### build-logic
 
