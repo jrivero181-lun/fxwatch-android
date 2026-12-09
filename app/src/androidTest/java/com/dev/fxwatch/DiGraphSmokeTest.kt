@@ -2,6 +2,7 @@ package com.dev.fxwatch
 
 import com.dev.fxwatch.core.domain.di.DefaultDispatcher
 import com.dev.fxwatch.core.domain.di.IoDispatcher
+import com.dev.fxwatch.core.domain.repository.RatesRepository
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import java.time.Clock
@@ -32,6 +33,9 @@ class DiGraphSmokeTest {
     @DefaultDispatcher
     lateinit var defaultDispatcher: CoroutineDispatcher
 
+    @Inject
+    lateinit var ratesRepository: RatesRepository
+
     @Before
     fun setUp() {
         hiltRule.inject()
@@ -42,5 +46,10 @@ class DiGraphSmokeTest {
         assertNotNull(clock.instant())
         assertEquals(Dispatchers.IO, ioDispatcher)
         assertEquals(Dispatchers.Default, defaultDispatcher)
+    }
+
+    @Test
+    fun graphProvidesRatesRepository() {
+        assertNotNull(ratesRepository)
     }
 }

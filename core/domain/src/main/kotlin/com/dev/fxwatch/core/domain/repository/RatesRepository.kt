@@ -1,5 +1,6 @@
 package com.dev.fxwatch.core.domain.repository
 
+import com.dev.fxwatch.core.domain.model.Cached
 import com.dev.fxwatch.core.domain.model.Currency
 import com.dev.fxwatch.core.domain.model.ExchangeRate
 import com.dev.fxwatch.core.domain.model.RateHistory
@@ -13,11 +14,16 @@ import java.time.LocalDate
  */
 interface RatesRepository {
 
-    suspend fun getCurrencies(): DomainResult<List<Currency>>
+    suspend fun getCurrencies(): DomainResult<Cached<List<Currency>>>
 
     /** Latest available rates of [base] against every quote currency the source supports. */
-    suspend fun getLatestRates(base: String): DomainResult<List<ExchangeRate>>
+    suspend fun getLatestRates(base: String): DomainResult<Cached<List<ExchangeRate>>>
 
     /** Daily [base]/[quote] rates between [from] and [to], both inclusive. */
-    suspend fun getRateHistory(base: String, quote: String, from: LocalDate, to: LocalDate): DomainResult<RateHistory>
+    suspend fun getRateHistory(
+        base: String,
+        quote: String,
+        from: LocalDate,
+        to: LocalDate
+    ): DomainResult<Cached<RateHistory>>
 }

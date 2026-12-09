@@ -9,4 +9,9 @@ android {
 
 dependencies {
     implementation(projects.core.domain)
+    implementation(projects.core.network)
+    implementation(projects.core.database)
+
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }

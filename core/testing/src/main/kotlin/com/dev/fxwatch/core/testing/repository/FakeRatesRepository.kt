@@ -1,5 +1,6 @@
 package com.dev.fxwatch.core.testing.repository
 
+import com.dev.fxwatch.core.domain.model.Cached
 import com.dev.fxwatch.core.domain.model.Currency
 import com.dev.fxwatch.core.domain.model.ExchangeRate
 import com.dev.fxwatch.core.domain.model.RateHistory
@@ -26,12 +27,15 @@ class FakeRatesRepository : RatesRepository {
 
     var error: DomainError? = null
 
+    /** Copied into every successful [Cached], as if the network refresh had failed and the cache was served. */
+    var refreshError: DomainError.Data? = null
+
     var lastHistoryRequest: HistoryRequest? = null
         private set
 
-    override suspend fun getCurrencies(): DomainResult<List<Currency>> = resultOf { currencies }
+    override suspend fun getCurrencies(): DomainResult<Cached<List<Currency>>> = resultOf { currencies }
 
-    override suspend fun getLatestRates(base: String): DomainResult<List<ExchangeRate>> =
+    override suspend fun getLatestRates(base: String): DomainResult<Cached<List<ExchangeRate>>> =
         resultOf { latestRates[base].orEmpty() }
 
     override suspend fun getRateHistory(
@@ -39,7 +43,7 @@ class FakeRatesRepository : RatesRepository {
         quote: String,
         from: LocalDate,
         to: LocalDate
-    ): DomainResult<RateHistory> {
+    ): DomainResult<Cached<RateHistory>> {
         lastHistoryRequest = HistoryRequest(base, quote, from, to)
         return resultOf {
             val points = history?.points.orEmpty().filter { it.date in from..to }
@@ -47,7 +51,8 @@ class FakeRatesRepository : RatesRepository {
         }
     }
 
-    private inline fun <T> resultOf(data: () -> T): DomainResult<T> = error?.asFailure() ?: data().asSuccess()
+    private inline fun <T> resultOf(data: () -> T): DomainResult<Cached<T>> =
+        error?.asFailure() ?: Cached(data(), refreshError).asSuccess()
 
     data class HistoryRequest(val base: String, val quote: String, val from: LocalDate, val to: LocalDate)
 }
