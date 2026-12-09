@@ -26,6 +26,8 @@ dependencies {
     implementation(libs.ktlint.gradlePlugin)
     implementation(libs.hilt.gradlePlugin)
     implementation(libs.ksp.gradlePlugin)
+    implementation(libs.kotlin.serialization.gradlePlugin)
+    implementation(libs.room.gradlePlugin)
 }
 
 gradlePlugin {
@@ -49,6 +51,10 @@ gradlePlugin {
         register("androidHilt") {
             id = libs.plugins.fxwatch.android.hilt.get().pluginId
             implementationClass = "HiltConventionPlugin"
+        }
+        register("androidRoom") {
+            id = libs.plugins.fxwatch.android.room.get().pluginId
+            implementationClass = "RoomConventionPlugin"
         }
         register("jvmLibrary") {
             id = libs.plugins.fxwatch.jvm.library.get().pluginId
