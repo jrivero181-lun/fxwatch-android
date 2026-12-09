@@ -3,6 +3,7 @@ package com.dev.fxwatch.core.data.mapper
 import com.dev.fxwatch.core.data.rateDto
 import com.dev.fxwatch.core.data.rateEntity
 import com.dev.fxwatch.core.domain.model.ExchangeRate
+import com.dev.fxwatch.core.domain.model.RatePoint
 import java.math.BigDecimal
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -24,5 +25,10 @@ class RateMappersTest {
         val exchangeRate = rateEntity(quote = "AAVE", date = date, rate = rate).toDomain()
 
         assertEquals(ExchangeRate(date = date, base = "EUR", quote = "AAVE", rate = rate), exchangeRate)
+    }
+
+    @Test
+    fun `entity to rate point keeps date and rate`() {
+        assertEquals(RatePoint(date = date, rate = rate), rateEntity(date = date, rate = rate).toRatePoint())
     }
 }

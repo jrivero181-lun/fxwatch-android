@@ -6,6 +6,9 @@ import com.dev.fxwatch.core.network.model.CurrencyDto
 import com.dev.fxwatch.core.network.model.RateDto
 import java.math.BigDecimal
 import java.time.LocalDate
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.HttpException
+import retrofit2.Response
 
 internal val DEFAULT_DATE: LocalDate = LocalDate.of(2026, 12, 9)
 
@@ -38,3 +41,5 @@ internal fun currencyEntity(
     type: String = "currency",
     isoNumeric: Int? = 840
 ) = CurrencyEntity(code = code, name = name, symbol = symbol, type = type, isoNumeric = isoNumeric)
+
+internal fun httpException(code: Int) = HttpException(Response.error<Unit>(code, "".toResponseBody()))
