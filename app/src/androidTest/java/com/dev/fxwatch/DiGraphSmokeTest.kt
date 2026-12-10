@@ -2,7 +2,13 @@ package com.dev.fxwatch
 
 import com.dev.fxwatch.core.domain.di.DefaultDispatcher
 import com.dev.fxwatch.core.domain.di.IoDispatcher
+import com.dev.fxwatch.core.domain.repository.FavoritesRepository
 import com.dev.fxwatch.core.domain.repository.RatesRepository
+import com.dev.fxwatch.core.domain.usecase.GetCurrenciesUseCase
+import com.dev.fxwatch.core.domain.usecase.GetLatestRatesUseCase
+import com.dev.fxwatch.core.domain.usecase.GetRateHistoryUseCase
+import com.dev.fxwatch.core.domain.usecase.ObserveFavoritesUseCase
+import com.dev.fxwatch.core.domain.usecase.ToggleFavoriteUseCase
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import java.time.Clock
@@ -36,6 +42,24 @@ class DiGraphSmokeTest {
     @Inject
     lateinit var ratesRepository: RatesRepository
 
+    @Inject
+    lateinit var favoritesRepository: FavoritesRepository
+
+    @Inject
+    lateinit var toggleFavorite: ToggleFavoriteUseCase
+
+    @Inject
+    lateinit var observeFavorites: ObserveFavoritesUseCase
+
+    @Inject
+    lateinit var getCurrencies: GetCurrenciesUseCase
+
+    @Inject
+    lateinit var getLatestRates: GetLatestRatesUseCase
+
+    @Inject
+    lateinit var getRateHistory: GetRateHistoryUseCase
+
     @Before
     fun setUp() {
         hiltRule.inject()
@@ -51,5 +75,19 @@ class DiGraphSmokeTest {
     @Test
     fun graphProvidesRatesRepository() {
         assertNotNull(ratesRepository)
+    }
+
+    @Test
+    fun graphProvidesFavoritesRepository() {
+        assertNotNull(favoritesRepository)
+    }
+
+    @Test
+    fun graphProvidesRepositoryBackedUseCases() {
+        assertNotNull(toggleFavorite)
+        assertNotNull(observeFavorites)
+        assertNotNull(getCurrencies)
+        assertNotNull(getLatestRates)
+        assertNotNull(getRateHistory)
     }
 }
