@@ -4,7 +4,7 @@
 
 An Android app for tracking exchange rates and converting currencies, built with Kotlin, Jetpack Compose and a modular Clean Architecture.
 
-> **Status: in development.** The domain layer, test support, Hilt foundation, CI and the offline-first rates repository are in place. ViewModels and screens are next.
+> **Status: in development.** The domain layer, test support, Hilt foundation, CI, the offline-first rates repository and the favorites repository are in place. ViewModels and screens are next.
 
 ## Roadmap
 
@@ -13,7 +13,7 @@ An Android app for tracking exchange rates and converting currencies, built with
 - [x] Hilt foundation with KSP
 - [x] CI with static analysis, unit tests and debug build
 - [x] Network, local storage and the offline-first rates repository
-- [ ] Favorites repository
+- [x] Favorites repository
 - [ ] Rates screen (MVVM + UDF)
 - [ ] Converter screen (MVI)
 
@@ -41,7 +41,7 @@ An Android app for tracking exchange rates and converting currencies, built with
 | `:feature:rates` | Exchange rates screen (MVVM + UDF) | Planned |
 | `:feature:converter` | Currency converter screen (MVI) | Planned |
 | `:core:domain` | Models, repository contracts and use cases in pure Kotlin | Done |
-| `:core:data` | Repository implementations, mappers and error mapping | Rates done, favorites pending |
+| `:core:data` | Repository implementations, mappers and error mapping | Done |
 | `:core:network` | Frankfurter API client and DTOs | Done |
 | `:core:database` | Room database for rates, currencies and favorites | Done |
 | `:core:testing` | Shared fakes and test utilities | Done |

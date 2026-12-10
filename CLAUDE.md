@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-The domain layer (`:core:domain`) and its test support (`:core:testing`) are done. The Hilt foundation is in place (spec 01). The offline-first `RatesRepository` is done (spec 02): `:core:network` talks to the Frankfurter API v2, `:core:database` holds Room, and `:core:data` binds `OfflineFirstRatesRepository`. `FavoritesRepository` has no implementation yet, so `ToggleFavoriteUseCase` can't be injected. The feature modules are still empty. `:app` has `FxWatchApplication` (`@HiltAndroidApp`) and still holds the template `MainActivity` (`Greeting`) and the Material 3 theme in `ui/theme/`; treat that as a placeholder to replace, not a pattern to follow.
+The domain layer (`:core:domain`) and its test support (`:core:testing`) are done. The Hilt foundation is in place (spec 01). The offline-first `RatesRepository` is done (spec 02): `:core:network` talks to the Frankfurter API v2, `:core:database` holds Room, and `:core:data` binds `OfflineFirstRatesRepository`. Favorites are done (spec 03): `:core:data` binds `RoomFavoritesRepository`, so every use case, `ToggleFavoriteUseCase` included, can be injected. The feature modules are still empty. `:app` has `FxWatchApplication` (`@HiltAndroidApp`) and still holds the template `MainActivity` (`Greeting`) and the Material 3 theme in `ui/theme/`; treat that as a placeholder to replace, not a pattern to follow.
 
 Modules:
 - `:core:domain`, `:core:testing`: pure Kotlin/JVM (`fxwatch.jvm.library`). No Android allowed.
@@ -52,13 +52,13 @@ Decisions to keep:
 - Only this module sees DTOs and entities. Mappers, repositories and modules are `internal`.
 - `dataCall` (`error/`) is the only place that maps exceptions to `DomainError.Data`.
 - `OfflineFirstRatesRepository` always tries the network first and always answers from Room.
-- Tests run on Robolectric with an in-memory database: `setQueryCoroutineContext(testDispatcher)` plus `allowMainThreadQueries()`, and a `FakeFrankfurterApi`.
+- `RoomFavoritesRepository` maps every write failure to `Storage` and applies `distinctUntilChanged()`, because Room re-emits after an ignored insert. Read failures propagate to the collector.
+- Tests run on Robolectric with an in-memory database: `setQueryCoroutineContext(testDispatcher)` plus `allowMainThreadQueries()`, and a `FakeFrankfurterApi`. Closing the database cancels Room's scope instead of failing the write, so write-failure tests use a DAO fake that throws `SQLiteException`.
 
 ### Pending work
 
-1. **Favorites:** `FavoritesRepositoryImpl` on top of `FavoritesDao` (Room, not DataStore), `@Singleton`, bound in `RepositoryModule`.
-2. **Features:** `@HiltViewModel` + `@Inject constructor(useCases…)`. `:feature:rates` uses MVVM + UDF and `:feature:converter` uses MVI. They depend only on `:core:domain`. Their tests build the ViewModel by hand with fakes and `MainDispatcherRule`.
-3. **`:app`:** instrumented tests replace `RepositoryModule` with `@TestInstallIn` modules that bind the fakes.
+1. **Features:** `@HiltViewModel` + `@Inject constructor(useCases…)`. `:feature:rates` uses MVVM + UDF and `:feature:converter` uses MVI. They depend only on `:core:domain`. Their tests build the ViewModel by hand with fakes and `MainDispatcherRule`.
+2. **`:app`:** instrumented tests replace `RepositoryModule` with `@TestInstallIn` modules that bind the fakes.
 
 Dependency direction: `:app` → `:feature:*` → `:core:domain` ← `:core:data` ← `:app`, and `:core:data` → `:core:network`, `:core:database`. Domain depends on nothing, features never see the data layer, and network and database don't depend on domain or on each other.
 
