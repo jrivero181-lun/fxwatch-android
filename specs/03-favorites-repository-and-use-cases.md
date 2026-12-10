@@ -114,7 +114,7 @@ Total: 12 archivos, por debajo del límite de 30 por PR.
 
 - [x] `./gradlew ktlintCheck detekt testDebugUnitTest` termina con éxito.
 - [x] `./gradlew assembleDebug assembleRelease` termina con éxito.
-- [ ] `./gradlew connectedDebugAndroidTest` pasa, y `DiGraphSmokeTest` inyecta `FavoritesRepository` y los cinco casos de uso que dependen de un repositorio.
+- [x] `./gradlew connectedDebugAndroidTest` pasa, y `DiGraphSmokeTest` inyecta `FavoritesRepository` y los cinco casos de uso que dependen de un repositorio.
 - [x] `RoomFavoritesRepository` es `internal` y no aparece `FavoriteEntity` en ninguna firma pública de `:core:data`.
 - [x] `:core:domain` no contiene imports de `android`, `dagger`, `retrofit` ni `androidx.room`.
 - [x] El esquema de Room sigue en la versión 1 y `core/database/schemas/` no cambia.
