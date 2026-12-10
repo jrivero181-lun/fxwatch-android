@@ -1,6 +1,6 @@
 # SPEC 03 — Repositorio de favoritos y casos de uso pendientes
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-12-10
 > **Objective:** Implementar `FavoritesRepository` sobre Room y añadir los casos de uso que faltan para que las features dependan solo de casos de uso inyectables.
@@ -112,23 +112,23 @@ Total: 12 archivos, por debajo del límite de 30 por PR.
 
 ## Criterios de aceptación
 
-- [ ] `./gradlew ktlintCheck detekt testDebugUnitTest` termina con éxito.
-- [ ] `./gradlew assembleDebug assembleRelease` termina con éxito.
+- [x] `./gradlew ktlintCheck detekt testDebugUnitTest` termina con éxito.
+- [x] `./gradlew assembleDebug assembleRelease` termina con éxito.
 - [ ] `./gradlew connectedDebugAndroidTest` pasa, y `DiGraphSmokeTest` inyecta `FavoritesRepository` y los cinco casos de uso que dependen de un repositorio.
-- [ ] `RoomFavoritesRepository` es `internal` y no aparece `FavoriteEntity` en ninguna firma pública de `:core:data`.
-- [ ] `:core:domain` no contiene imports de `android`, `dagger`, `retrofit` ni `androidx.room`.
-- [ ] El esquema de Room sigue en la versión 1 y `core/database/schemas/` no cambia.
-- [ ] Test: `addFavorite("USD")` devuelve `Success(Unit)` y `observeFavorites()` emite un conjunto con `"USD"`.
-- [ ] Test: añadir dos veces el mismo código devuelve `Success(Unit)` las dos veces y deja una sola entrada.
-- [ ] Test: `removeFavorite` quita solo ese código, y quitar un código ausente devuelve `Success(Unit)`.
-- [ ] Test: `observeFavorites()` emite el conjunto vacío al empezar y un valor nuevo tras cada cambio real.
-- [ ] Test: añadir un código que ya existe no provoca una emisión repetida de `observeFavorites()`.
-- [ ] Test: `ToggleFavoriteUseCase` sobre `RoomFavoritesRepository` añade y después quita un código.
-- [ ] Test: un fallo de escritura en Room devuelve `Failure(Storage)` (base cerrada antes de escribir).
-- [ ] Test: `GetCurrenciesUseCase` devuelve `data` y `refreshError` del repositorio sin cambios.
-- [ ] Test: `GetCurrenciesUseCase` propaga `Failure` del repositorio.
-- [ ] Test: `ObserveFavoritesUseCase` emite el conjunto inicial y cada cambio del repositorio.
-- [ ] Existe un PR titulado `feat(data): favorites repository and remaining use cases`.
+- [x] `RoomFavoritesRepository` es `internal` y no aparece `FavoriteEntity` en ninguna firma pública de `:core:data`.
+- [x] `:core:domain` no contiene imports de `android`, `dagger`, `retrofit` ni `androidx.room`.
+- [x] El esquema de Room sigue en la versión 1 y `core/database/schemas/` no cambia.
+- [x] Test: `addFavorite("USD")` devuelve `Success(Unit)` y `observeFavorites()` emite un conjunto con `"USD"`.
+- [x] Test: añadir dos veces el mismo código devuelve `Success(Unit)` las dos veces y deja una sola entrada.
+- [x] Test: `removeFavorite` quita solo ese código, y quitar un código ausente devuelve `Success(Unit)`.
+- [x] Test: `observeFavorites()` emite el conjunto vacío al empezar y un valor nuevo tras cada cambio real.
+- [x] Test: añadir un código que ya existe no provoca una emisión repetida de `observeFavorites()`.
+- [x] Test: `ToggleFavoriteUseCase` sobre `RoomFavoritesRepository` añade y después quita un código.
+- [x] Test: un fallo de escritura en Room devuelve `Failure(Storage)` (con un `FavoritesDao` falso que lanza `SQLiteException`: cerrar la base cancela el scope de Room, ver Riesgos).
+- [x] Test: `GetCurrenciesUseCase` devuelve `data` y `refreshError` del repositorio sin cambios.
+- [x] Test: `GetCurrenciesUseCase` propaga `Failure` del repositorio.
+- [x] Test: `ObserveFavoritesUseCase` emite el conjunto inicial y cada cambio del repositorio.
+- [x] Existe un PR titulado `feat(data): favorites repository and remaining use cases`.
 
 ## Decisiones
 
