@@ -1,6 +1,6 @@
 # SPEC 02 — Repositorio de tasas offline-first
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-09
 > **Objective:** Implementar `RatesRepository` con Room como fuente de verdad y la API Frankfurter v2 como refresco, y avisar del fallo de red aunque se sirva la caché.
@@ -194,28 +194,28 @@ Dirección de dependencias:
 
 ## Criterios de aceptación
 
-- [ ] `./gradlew ktlintCheck detekt testDebugUnitTest` termina con éxito.
-- [ ] `./gradlew assembleDebug assembleRelease` termina con éxito.
-- [ ] Un segundo `./gradlew assembleDebug` reutiliza el configuration cache.
-- [ ] `./gradlew connectedDebugAndroidTest` pasa, y `DiGraphSmokeTest` inyecta `RatesRepository`.
-- [ ] Ningún archivo usa `kapt`.
-- [ ] `:feature:rates` y `:feature:converter` no dependen de `:core:data`, `:core:network` ni `:core:database`.
-- [ ] `:core:domain` no contiene imports de `android`, `dagger`, `retrofit` ni `androidx.room`.
-- [ ] Ningún DTO ni entidad aparece en una firma pública de `:core:data`.
-- [ ] Release no incluye `HttpLoggingInterceptor` en el `OkHttpClient`.
-- [ ] `core/database/schemas/` contiene el esquema de la versión 1.
-- [ ] `RateEntity` guarda `rate` como texto, y un round-trip conserva escala y precisión del `BigDecimal`.
-- [ ] Test: con red OK, el repositorio escribe en Room y devuelve `Cached(data, refreshError = null)` leído de Room.
-- [ ] Test: con `IOException` y caché presente, devuelve `Success(Cached(cache, refreshError = Network))`.
-- [ ] Test: con `IOException` y caché vacía, devuelve `Failure(Network)`.
-- [ ] Test: HTTP 422 en `getLatestRates("XYZ")` sin caché devuelve `Failure(UnsupportedCurrency("XYZ"))`.
-- [ ] Test: HTTP 500 sin caché devuelve `Failure(Server(500))`.
-- [ ] Test: una `CancellationException` lanzada por la API se propaga y no se convierte en `DomainError`.
-- [ ] Test: `getLatestRates` devuelve la fila más reciente de cada `quote` cuando las fechas difieren entre quotes.
-- [ ] Test: `getRateHistory` sin red devuelve solo los puntos cacheados dentro de `[from, to]`, ordenados.
-- [ ] Test: `getCurrencies` con red OK elimina de Room las divisas que ya no llegan.
-- [ ] Tests de mappers cubren los tres valores de `type`, un valor desconocido e `iso_numeric` nulo y no numérico.
-- [ ] Existe un PR titulado `feat(data): offline-first repository`.
+- [x] `./gradlew ktlintCheck detekt testDebugUnitTest` termina con éxito.
+- [x] `./gradlew assembleDebug assembleRelease` termina con éxito.
+- [x] Un segundo `./gradlew assembleDebug` reutiliza el configuration cache.
+- [x] `./gradlew connectedDebugAndroidTest` pasa, y `DiGraphSmokeTest` inyecta `RatesRepository`.
+- [x] Ningún archivo usa `kapt`.
+- [x] `:feature:rates` y `:feature:converter` no dependen de `:core:data`, `:core:network` ni `:core:database`.
+- [x] `:core:domain` no contiene imports de `android`, `dagger`, `retrofit` ni `androidx.room`.
+- [x] Ningún DTO ni entidad aparece en una firma pública de `:core:data`.
+- [x] Release no incluye `HttpLoggingInterceptor` en el `OkHttpClient`.
+- [x] `core/database/schemas/` contiene el esquema de la versión 1.
+- [x] `RateEntity` guarda `rate` como texto, y un round-trip conserva escala y precisión del `BigDecimal`.
+- [x] Test: con red OK, el repositorio escribe en Room y devuelve `Cached(data, refreshError = null)` leído de Room.
+- [x] Test: con `IOException` y caché presente, devuelve `Success(Cached(cache, refreshError = Network))`.
+- [x] Test: con `IOException` y caché vacía, devuelve `Failure(Network)`.
+- [x] Test: HTTP 422 en `getLatestRates("XYZ")` sin caché devuelve `Failure(UnsupportedCurrency("XYZ"))`.
+- [x] Test: HTTP 500 sin caché devuelve `Failure(Server(500))`.
+- [x] Test: una `CancellationException` lanzada por la API se propaga y no se convierte en `DomainError`.
+- [x] Test: `getLatestRates` devuelve la fila más reciente de cada `quote` cuando las fechas difieren entre quotes.
+- [x] Test: `getRateHistory` sin red devuelve solo los puntos cacheados dentro de `[from, to]`, ordenados.
+- [x] Test: `getCurrencies` con red OK elimina de Room las divisas que ya no llegan.
+- [x] Tests de mappers cubren los tres valores de `type`, un valor desconocido e `iso_numeric` nulo y no numérico.
+- [x] Existe un PR titulado `feat(data): offline-first repository`.
 
 ## Decisiones
 
