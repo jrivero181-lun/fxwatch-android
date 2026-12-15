@@ -1,0 +1,52 @@
+# core
+
+Decisions for the `:core:*` modules. Global rules are in the root `CLAUDE.md`.
+
+## :core:domain (`com.dev.fxwatch.core.domain`)
+
+Models mirror the API objects but are not DTOs; parsing belongs to the data layer. Use cases: one class per action, with a single `operator fun invoke`.
+
+- **Cached results:** `RatesRepository` returns `DomainResult<Cached<T>>`. `Cached.refreshError` is set when the network refresh failed and the cache was served, so the UI can warn without losing the data. `Failure` means there was no cache either.
+- **Errors:** use `DomainResult`, not `kotlin.Result`, which only carries an untyped `Throwable`. Repositories return `DomainResult` and don't throw for expected failures. Only the data layer maps exceptions (`IOException`, HTTP codes) to `DomainError.Data`, and never with `runCatching`, which swallows `CancellationException`: rethrow it. Programming errors (e.g. rates with mixed bases) still throw (`require`).
+- **Adding a `DomainError` breaks every exhaustive `when` on it.** This is intended: the compiler points to every place that must handle the new case.
+- **Money is `BigDecimal`, dates are `java.time.LocalDate`.** `ConvertAmountUseCase` divides with `MathContext.DECIMAL64` (16 significant digits, `HALF_EVEN`). Rounding for display belongs to presentation, not the domain.
+- **`ConvertAmountUseCase` is pure and synchronous.** It takes the rates as a parameter, so the converter loads them once and recomputes on every keystroke. Neither currency has to be the base: it goes through a cross rate, with the base counting as rate 1.
+- **"Today" is injected:** `GetRateHistoryUseCase` takes a `java.time.Clock` with no default value, bound by `ClockModule`. The binding is unscoped so each injection picks up the current system time zone.
+- `kotlinx-coroutines-core` is `api`, because `Flow` is part of the public API.
+- `javax.inject` is `api` and is the only DI dependency. The `@IoDispatcher` and `@DefaultDispatcher` qualifiers live in `di/`, visible to features and data; their bindings live in `:core:data`.
+
+## :core:testing (`com.dev.fxwatch.core.testing`)
+
+- The fakes have their own tests (`FakeRatesRepositoryTest`), because other tests rely on them honoring the repository contracts. Update those tests when a fake changes.
+
+## :core:network (`com.dev.fxwatch.core.network`)
+
+- `retrofit` and `kotlinx-serialization-json` are `api`: `FrankfurterApi` throws `HttpException` and the DTOs are `@Serializable`.
+- Rates are `BigDecimal` read from the literal JSON number (`BigDecimalSerializer`), never through `Double`.
+- The base URL is `BuildConfig.FRANKFURTER_BASE_URL`. Body logging is added only in debug builds.
+- The serialization plugin is applied with `pluginManager.apply(...)` after the `plugins {}` block, because it's only on the classpath through build-logic.
+
+## :core:database (`com.dev.fxwatch.core.database`)
+
+- One Room database for rates, currencies and favorites. `rates` holds both the latest rates and the history (PK `base, quote, date`).
+- `LocalDate` and `BigDecimal` are stored as text. Never use `REAL` for money.
+- Schemas are exported to `core/database/schemas/` and committed. There is no `fallbackToDestructiveMigration`, because favorites are user data: every version bump needs a migration.
+- `room-runtime` is `api`, because `:core:data` runs transactions on `FxWatchDatabase`.
+
+## :core:data (`com.dev.fxwatch.core.data`)
+
+- Only this module sees DTOs and entities. Mappers, repositories and modules are `internal`.
+- `dataCall` (`error/`) is the only place that maps exceptions to `DomainError.Data`.
+- `OfflineFirstRatesRepository` always tries the network first and always answers from Room.
+- `RoomFavoritesRepository` maps every write failure to `Storage` and applies `distinctUntilChanged()`, because Room re-emits after an ignored insert. Read failures propagate to the collector.
+- Tests run on Robolectric with an in-memory database: `setQueryCoroutineContext(testDispatcher)` plus `allowMainThreadQueries()`, and a `FakeFrankfurterApi`. Closing the database cancels Room's scope instead of failing the write, so write-failure tests use a DAO fake that throws `SQLiteException`.
+
+## :core:designsystem (`com.dev.fxwatch.core.designsystem`)
+
+- **Light theme only, no dynamic color.** `FxWatchTheme` uses `lightColorScheme` with the FxWatch palette (seed `#006A60`); roles outside the palette keep Material defaults. Don't add `darkColorScheme` or `dynamicLightColorScheme` without an approved palette.
+- **"Up" is `FxWatchTheme.extendedColors.success`** (`#146C2E`), exposed through `LocalExtendedColors`, because Material 3 has no such role. "Down" is `colorScheme.error`. Don't reuse `tertiary` for it.
+- **Inter is bundled** as static TTFs in `res/font` (OFL, `LICENSE-Inter.txt`), so it works offline and in previews. Every `Typography` style uses it.
+- Shapes: `small = 8.dp` (chips), `medium = 16.dp` (cards); buttons keep the Material 3 full shape.
+- Theme values are `internal`; only `FxWatchTheme`, `ExtendedColors`, `LocalExtendedColors` and the components are public.
+- Components (`component/`) are stateless and don't validate: features own the logic. Each one has a `@Preview` wrapped in `FxWatchTheme`. Add a component only when a feature uses it (`RateRow` arrives with `:feature:rates`).
+- The module has no `strings.xml`, so the `ErrorState` retry label ("Reintentar") is inline.
