@@ -28,7 +28,10 @@ class ConverterReducerTest {
     private val reducer = ConverterReducer(ConvertAmountUseCase())
 
     private fun currency(code: String) = Currency(
-        code = code, name = "$code name", symbol = null, type = CurrencyType.FIAT
+        code = code,
+        name = "$code name",
+        symbol = null,
+        type = CurrencyType.FIAT
     )
 
     private fun rate(quote: String, value: String, base: String = "EUR") =
