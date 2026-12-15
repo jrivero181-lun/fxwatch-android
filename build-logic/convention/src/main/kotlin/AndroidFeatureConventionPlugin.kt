@@ -4,7 +4,7 @@ import com.dev.fxwatch.buildlogic.pluginId
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 
-/** Feature module: Android library + Compose + ViewModel, wired to :core:domain and :core:testing. */
+/** Feature module: Android library + Compose + ViewModel, wired to :core:domain, :core:designsystem and :core:testing. */
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
@@ -14,6 +14,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
 
             with(dependencies) {
                 add("implementation", project(":core:domain"))
+                add("implementation", project(":core:designsystem"))
                 add("implementation", libs.lib("kotlinx-coroutines-core"))
                 add("implementation", libs.lib("androidx-lifecycle-runtime-compose"))
                 add("implementation", libs.lib("androidx-lifecycle-viewmodel-compose"))
