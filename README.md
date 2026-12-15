@@ -4,7 +4,7 @@
 
 An Android app for tracking exchange rates and converting currencies, built with Kotlin, Jetpack Compose and a modular Clean Architecture.
 
-> **Status: in development.** The domain layer, test support, Hilt foundation, CI, the offline-first rates repository and the favorites repository are in place. ViewModels and screens are next.
+> **Status: in development.** The domain and data layers, the design system and the currency converter (MVI) are in place. The rates screen, navigation and wiring the screens into the app are next.
 
 ## Roadmap
 
@@ -14,12 +14,13 @@ An Android app for tracking exchange rates and converting currencies, built with
 - [x] CI with static analysis, unit tests and debug build
 - [x] Network, local storage and the offline-first rates repository
 - [x] Favorites repository
-- [ ] Rates screen (MVVM + UDF)
-- [ ] Converter screen (MVI)
+- [x] Design system (theme, Inter typography, shared components)
+- [x] Converter screen (MVI)
+- [ ] Rates screen (MVVM + UDF), rate history and navigation
 
 ## Tech stack
 
-- **UI:** Jetpack Compose, Material 3
+- **UI:** Jetpack Compose, Material 3, Inter
 - **Async:** Kotlin Coroutines, Flow
 - **Network:** Retrofit, OkHttp, kotlinx.serialization ([Frankfurter API v2](https://frankfurter.dev))
 - **Storage:** Room
@@ -32,6 +33,7 @@ An Android app for tracking exchange rates and converting currencies, built with
 
 ```text
 :app → :feature:* → :core:domain ← :core:data ← :app
+        :feature:* → :core:designsystem
                                      :core:data → :core:network, :core:database
 ```
 
@@ -39,11 +41,12 @@ An Android app for tracking exchange rates and converting currencies, built with
 | --- | --- | --- |
 | `:app` | Integrates features and data, assembles the DI graph | Placeholder UI |
 | `:feature:rates` | Exchange rates screen (MVVM + UDF) | Planned |
-| `:feature:converter` | Currency converter screen (MVI) | Planned |
+| `:feature:converter` | Currency converter screen (MVI) | Done, not yet in `:app` |
 | `:core:domain` | Models, repository contracts and use cases in pure Kotlin | Done |
 | `:core:data` | Repository implementations, mappers and error mapping | Done |
 | `:core:network` | Frankfurter API client and DTOs | Done |
 | `:core:database` | Room database for rates, currencies and favorites | Done |
+| `:core:designsystem` | `FxWatchTheme`, Inter typography and shared Compose components | Done |
 | `:core:testing` | Shared fakes and test utilities | Done |
 | `build-logic` | Gradle convention plugins | Done |
 
@@ -54,6 +57,7 @@ An Android app for tracking exchange rates and converting currencies, built with
 - **Offline-first:** Room is the source of truth. Each request refreshes from the network and answers from Room, and a failed refresh still serves the cache along with its error.
 - **Precise money:** amounts use `BigDecimal`, and display rounding belongs to presentation.
 - **Pure conversion:** rates are loaded once and the converter can recompute on every keystroke.
+- **MVI converter:** a pure reducer turns each intent or load result into a new state plus one-off effects, so it is tested without coroutines.
 - **Deterministic tests:** `Clock` and dispatchers are injected, and unit tests use fakes without Hilt.
 
 ## Getting started
