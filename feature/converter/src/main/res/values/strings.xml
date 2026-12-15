@@ -1,0 +1,17 @@
+<resources>
+    <string name="converter_amount_label">Importe</string>
+    <string name="converter_from_label">Desde</string>
+    <string name="converter_to_label">Hacia</string>
+    <string name="converter_swap">Intercambiar divisas</string>
+    <string name="converter_result">%1$s %2$s</string>
+    <string name="converter_currency_option">%1$s · %2$s</string>
+    <string name="converter_refresh_error">Mostrando tasas guardadas. %1$s</string>
+    <string name="converter_error_network">Sin conexión. Comprueba tu red.</string>
+    <string name="converter_error_server">El servidor no está disponible.</string>
+    <string name="converter_error_storage">No se pudieron leer los datos guardados.</string>
+    <string name="converter_error_unsupported_currency">La divisa %1$s no está disponible.</string>
+    <string name="converter_error_unknown">Algo salió mal.</string>
+    <string name="converter_error_negative_amount">El importe no puede ser negativo.</string>
+    <string name="converter_error_same_currency">Elige dos divisas distintas.</string>
+    <string name="converter_error_rate_unavailable">No hay tasa disponible para %1$s.</string>
+</resources>
