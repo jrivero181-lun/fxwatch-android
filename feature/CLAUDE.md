@@ -7,6 +7,7 @@ Rules for the `:feature:*` modules. Global rules are in the root `CLAUDE.md`.
 - Features depend only on `:core:domain` and `:core:designsystem` (added by `fxwatch.android.feature`). They never see the data layer or each other; `:app` integrates them.
 - ViewModels are `@HiltViewModel` with `@Inject constructor(useCases…)`. They are obtained with `hiltViewModel()` in the screen's top-level `XxxRoute` composable and never passed further down.
 - `XxxScreen(state, …, callbacks)` has no state of its own and has `@Preview`s for its main states (loading, error, content).
+- **One kind of content per screen file:** `XxxRoute.kt` is the host (ViewModel, state, effects; no layout), `XxxScreen.kt` is layout and its `@Preview`s, each component has its own file (`RateRow.kt`, `ConversionResult.kt`), `XxxFormatting.kt` has number formatting and `DomainError` messages, and `XxxPreviewData.kt` has the `internal` preview data.
 - `DomainError` becomes a message through an exhaustive `when` in the feature, without `else`, so a new error fails to compile until it has a text.
 - Display rounding: 2 decimals, `HALF_EVEN`, with the device `Locale` separators. Per-currency decimals are not implemented.
 - Tests build the ViewModel by hand with use cases over `:core:testing` fakes and `MainDispatcherRule`. Use `MainDispatcherRule(StandardTestDispatcher())` to observe intermediate states: with the default unconfined dispatcher, a load started in `init` finishes before the test can see `isLoading`.
