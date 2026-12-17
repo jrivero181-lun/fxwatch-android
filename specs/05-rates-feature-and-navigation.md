@@ -91,7 +91,7 @@ data class RatesUiState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     val loadError: DomainError? = null,
-    val refreshError: DomainError.Data? = null,
+    val refreshError: DomainError? = null,
     val favoriteError: DomainError? = null,
     val rates: List<RateItem> = emptyList(),
 )
@@ -118,11 +118,13 @@ fun RatesRoute(onRateClick: (String) -> Unit, modifier: Modifier = Modifier)
 - `state` combina el resultado de la carga con `observeFavorites()` y usa `stateIn` con `WhileSubscribed(5_000)`.
 - `init`, `onRetry` y `onRefresh` piden divisas y tasas EUR en paralelo. `init` y `onRetry` activan `isLoading`; `onRefresh` activa `isRefreshing` y mantiene la lista visible.
 - Si ya hay una carga en curso, una llamada nueva se ignora.
-- Si las dos peticiones son `Success`, se guardan los datos y el primer `refreshError` no nulo. Si alguna es `Failure`, se guarda el primer error en `loadError`.
+- Si las dos peticiones son `Success`, se guardan los datos y el primer `refreshError` no nulo. Si alguna es `Failure`, el primer error va a `loadError` si aún no hay tasas cargadas. Si ya las hay, va a `refreshError` y la lista sigue visible.
 - Orden: favoritos primero y, dentro de cada grupo, por código.
 - Una tasa sin divisa conocida usa el código como nombre.
 - Un fallo de `toggleFavorite` rellena `favoriteError`. El siguiente cambio correcto lo limpia.
+- `ToggleFavoriteUseCase` lee los favoritos antes de escribir y esa lectura puede lanzar una excepción. `onToggleFavorite` la captura, relanza `CancellationException` y rellena `favoriteError` con `Storage`.
 - Un fallo de lectura de `observeFavorites()` se captura en el ViewModel: rellena `favoriteError` con `Storage` y la lista se muestra sin favoritos.
+- Ese fallo termina el flujo, así que `onRetry`, `onRefresh` y un cambio correcto vuelven a observar los favoritos. El error de lectura solo se limpia cuando el flujo emite de nuevo.
 
 ### Detalle (`com.dev.fxwatch.feature.rates.detail`)
 
@@ -159,6 +161,7 @@ fun RateDetailRoute(quote: String, onBack: () -> Unit, onConvert: (String) -> Un
 - Elegir el periodo ya activo no hace nada.
 - La barra superior y los chips de periodo siguen visibles durante la carga y con error.
 - La cabecera muestra `history.latest` y la variación. Si sube, usa `success` y signo `+`; si baja, `error` y signo `-`; si es cero, `onSurfaceVariant` sin signo. "Sube" significa que 1 EUR compra más de la otra divisa.
+- Junto a la variación se muestran las fechas del primer y del último punto, con el formato del `Locale`. Sin conexión, los datos guardados pueden no cubrir todo el periodo.
 - `RateChart(points)` dibuja una línea con `Canvas` en color `primary`, con el mínimo y el máximo del periodo como texto y una `contentDescription` que incluye ambos.
 - Si mínimo y máximo son iguales, la línea es horizontal y va centrada.
 - Con menos de dos puntos no hay gráfico ni variación: se muestra "No hay datos suficientes para este periodo."
@@ -200,6 +203,7 @@ fun ConverterRoute(modifier: Modifier = Modifier, initialTo: String? = null, onB
 | `ConvertTo` | `ConverterRoute(initialTo = to)` | No | `RateDetail` |
 
 - Cambiar de pestaña usa `popUpTo` al inicio con `saveState`, `launchSingleTop` y `restoreState`.
+- `FxWatchNavHost` ignora `onBack`, `onRateClick` y `onConvert` si el destino no está en `RESUMED`. Así un doble toque no vacía la pila ni abre dos pantallas.
 - "Convertir" abre `ConvertTo` encima del detalle, con el importe vacío y su propio ViewModel. La pestaña Conversor conserva su estado.
 - Las features no dependen de Navigation: reciben argumentos y callbacks, y `:app` es dueño de los destinos.
 
@@ -296,9 +300,13 @@ En el PR 3 solo caben dos archivos más. Cada PR parte de `master` con el anteri
 - [ ] Test lista: `onToggleFavorite` marca la divisa y la mueve al principio. Repetirlo la devuelve a su sitio.
 - [ ] Test lista: un fallo al guardar rellena `favoriteError` y no cambia la lista. El siguiente cambio correcto lo limpia.
 - [ ] Test lista: un fallo de lectura de favoritos rellena `favoriteError` y las tasas siguen visibles.
+- [ ] Test lista: `onToggleFavorite` con un fallo de lectura rellena `favoriteError` y no lanza ninguna excepción.
+- [ ] Test lista: tras un fallo de lectura, `onRefresh` vuelve a observar los favoritos, los muestra y limpia `favoriteError`.
 - [ ] Test lista: `onRefresh` activa `isRefreshing`, conserva la lista y termina con las tasas nuevas.
 - [ ] Test lista: `refreshError` queda en el estado junto a las tasas y se limpia tras un refresco correcto.
+- [ ] Test lista: si `onRefresh` termina en `Failure` con tasas ya cargadas, el error va a `refreshError`, `loadError` sigue en `null` y la lista no cambia.
 - [ ] Test lista: con `Failure` hay `loadError`, y `onRetry` carga los datos cuando el error desaparece.
+- [ ] El detalle muestra las fechas del primer y del último punto junto a la variación.
 - [ ] Test detalle: la primera carga pide EUR, la divisa recibida y un rango de 30 días.
 - [ ] Test detalle: `onPeriodSelected(YEAR)` pide un rango de 365 días y actualiza `period`.
 - [ ] Test detalle: con dos cambios de periodo seguidos, el estado final corresponde al último aunque la primera respuesta llegue más tarde.
@@ -311,6 +319,7 @@ En el PR 3 solo caben dos archivos más. Cada PR parte de `master` con el anteri
 - [ ] `./gradlew connectedDebugAndroidTest` pasa en un emulador.
 - [ ] `NavigationTest`: la app abre en Tasas, y la barra inferior lleva al Conversor y de vuelta.
 - [ ] `NavigationTest`: tocar una tasa abre su detalle sin barra inferior, y volver regresa a la lista.
+- [ ] `NavigationTest`: un doble toque en volver desde el detalle deja visible la lista de tasas.
 - [ ] `NavigationTest`: "Convertir" en el detalle de GBP abre el conversor en EUR→GBP, y volver regresa al detalle.
 - [ ] `NavigationTest`: un importe escrito en la pestaña Conversor sigue ahí tras pasar por Tasas.
 - [ ] Las implementaciones de los repositorios siguen siendo `internal`.
@@ -398,7 +407,7 @@ Se descartan `feature/CLAUDE.md` y un documento en `docs/`.
 | --- | --- |
 | Dagger con KSP no acepta métodos `@Binds` `internal` en un módulo público | El módulo público `RepositoryModule` queda vacío e incluye con `includes` un módulo `internal` con los `@Binds`, en el mismo archivo. |
 | Navigation 2.10.2 no es compatible con Kotlin 2.2.10 | Se detecta en el paso 12. Usar 2.9.8, que ya tiene rutas type-safe. |
-| Sin conexión, el histórico solo contiene la última tasa guardada | El detalle muestra el banner y "No hay datos suficientes para este periodo." |
+| Sin conexión, el histórico guardado no cubre todo el periodo | El detalle muestra el banner y las fechas reales de los datos. Con menos de dos puntos, "No hay datos suficientes para este periodo." |
 | `Scaffold` anidados (`:app` y pantalla) aplican dos veces los insets | `FxWatchNavHost` aplica el padding de la barra inferior y consume esos insets. Se comprueba en el emulador, también con el teclado abierto. |
 | R8 elimina los serializadores de los destinos | `assembleRelease` en cada PR y abrir la app release una vez en el PR 3. |
 | Los tests instrumentados no se ejecutan en CI | Ejecutarlos en local antes de abrir el PR 3 e indicarlo en la plantilla. |
