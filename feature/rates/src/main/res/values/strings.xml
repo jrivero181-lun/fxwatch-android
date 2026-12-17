@@ -1,0 +1,10 @@
+<resources>
+    <string name="rates_error_network">Sin conexión. Comprueba tu red.</string>
+    <string name="rates_error_server">El servidor no está disponible.</string>
+    <string name="rates_error_storage">No se pudieron leer o guardar los datos.</string>
+    <string name="rates_error_unsupported_currency">La divisa %1$s no está disponible.</string>
+    <string name="rates_error_unknown">Algo salió mal.</string>
+    <string name="rates_error_negative_amount">El importe no puede ser negativo.</string>
+    <string name="rates_error_same_currency">Elige una divisa distinta del euro.</string>
+    <string name="rates_error_rate_unavailable">No hay tasa disponible para %1$s.</string>
+</resources>
