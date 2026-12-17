@@ -1,0 +1,53 @@
+package com.dev.fxwatch.feature.rates
+
+import com.dev.fxwatch.core.domain.model.Cached
+import com.dev.fxwatch.core.domain.model.Currency
+import com.dev.fxwatch.core.domain.model.CurrencyType
+import com.dev.fxwatch.core.domain.model.ExchangeRate
+import com.dev.fxwatch.core.domain.model.RateHistory
+import com.dev.fxwatch.core.domain.model.RatePoint
+import com.dev.fxwatch.core.domain.repository.RatesRepository
+import com.dev.fxwatch.core.domain.result.DomainResult
+import com.dev.fxwatch.core.testing.repository.FakeRatesRepository
+import java.math.BigDecimal
+import java.time.LocalDate
+import kotlinx.coroutines.delay
+
+internal val today: LocalDate = LocalDate.of(2026, 12, 15)
+
+internal fun currency(code: String = "USD", name: String = "$code name") =
+    Currency(code = code, name = name, symbol = null, type = CurrencyType.FIAT)
+
+internal fun rate(quote: String = "USD", value: String = "1.1") =
+    ExchangeRate(date = today, base = "EUR", quote = quote, rate = BigDecimal(value))
+
+internal fun ratePoint(daysAgo: Long = 0, value: String = "1.1") =
+    RatePoint(today.minusDays(daysAgo), BigDecimal(value))
+
+internal fun rateHistory(vararg points: RatePoint, quote: String = "USD") =
+    RateHistory(base = "EUR", quote = quote, points = points.toList())
+
+/** Answers [latency] virtual milliseconds after each call. */
+internal class DelayedRatesRepository(private val fake: FakeRatesRepository) : RatesRepository by fake {
+
+    var latency = 0L
+
+    var latestRatesCalls = 0
+        private set
+
+    override suspend fun getLatestRates(base: String): DomainResult<Cached<List<ExchangeRate>>> {
+        latestRatesCalls++
+        delay(latency)
+        return fake.getLatestRates(base)
+    }
+
+    override suspend fun getRateHistory(
+        base: String,
+        quote: String,
+        from: LocalDate,
+        to: LocalDate
+    ): DomainResult<Cached<RateHistory>> {
+        delay(latency)
+        return fake.getRateHistory(base, quote, from, to)
+    }
+}
