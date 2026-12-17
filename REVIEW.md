@@ -10,6 +10,16 @@ Code review criteria for FxWatch. The rules themselves live in `CLAUDE.md`, `cor
 - No praise, no PR summary, no restating the diff. Nothing worth saying means no comment.
 - Don't comment on what ktlint, detekt or the compiler already catch.
 
+## Review flow
+
+For local reviews. CI reviews comment on the PR directly.
+
+1. Show the findings in the console first. Publish nothing yet.
+2. Post to the PR only the findings the user confirms, as short inline comments.
+3. Add an unchecked `Review comments are resolved` item to the PR's Verification list.
+4. Fix, commit and push. Then reply to each thread with the commit and resolve it.
+5. Check the item only when every thread is resolved.
+
 ## Modularization and dependencies
 
 - Features use only `:core:domain`, `:core:designsystem` and androidx. A DTO, entity, `:core:data` or another feature imported in a feature is a `blocker`.
