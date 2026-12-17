@@ -1,0 +1,28 @@
+<resources>
+    <string name="rates_title">Tasas de 1 EUR</string>
+    <string name="rates_add_favorite">Añadir %1$s a favoritos</string>
+    <string name="rates_remove_favorite">Quitar %1$s de favoritos</string>
+    <string name="rates_refresh_error">Mostrando tasas guardadas. %1$s</string>
+    <string name="rates_retry">Reintentar</string>
+    <string name="rates_favorite_error">Hay un problema con tus favoritos. %1$s</string>
+    <string name="rate_detail_title">EUR / %1$s</string>
+    <string name="rate_detail_rate">1 EUR = %1$s %2$s</string>
+    <string name="rate_detail_dates">%1$s – %2$s</string>
+    <string name="rate_detail_not_enough_data">No hay datos suficientes para este periodo.</string>
+    <string name="rate_detail_convert">Convertir</string>
+    <string name="rate_detail_period_week">1 semana</string>
+    <string name="rate_detail_period_month">1 mes</string>
+    <string name="rate_detail_period_quarter">3 meses</string>
+    <string name="rate_detail_period_year">1 año</string>
+    <string name="rate_chart_min">Mín. %1$s</string>
+    <string name="rate_chart_max">Máx. %1$s</string>
+    <string name="rate_chart_description">Gráfico de la tasa. Mínimo %1$s, máximo %2$s.</string>
+    <string name="rates_error_network">Sin conexión. Comprueba tu red.</string>
+    <string name="rates_error_server">El servidor no está disponible.</string>
+    <string name="rates_error_storage">No se pudieron leer o guardar los datos.</string>
+    <string name="rates_error_unsupported_currency">La divisa %1$s no está disponible.</string>
+    <string name="rates_error_unknown">Algo salió mal.</string>
+    <string name="rates_error_negative_amount">El importe no puede ser negativo.</string>
+    <string name="rates_error_same_currency">Elige una divisa distinta del euro.</string>
+    <string name="rates_error_rate_unavailable">No hay tasa disponible para %1$s.</string>
+</resources>

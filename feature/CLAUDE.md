@@ -6,15 +6,22 @@ Rules for the `:feature:*` modules. Global rules are in the root `CLAUDE.md`.
 
 - Features depend only on `:core:domain` and `:core:designsystem` (added by `fxwatch.android.feature`). They never see the data layer or each other; `:app` integrates them.
 - ViewModels are `@HiltViewModel` with `@Inject constructor(useCases…)`. They are obtained with `hiltViewModel()` in the screen's top-level `XxxRoute` composable and never passed further down.
+- **Screen arguments use `@AssistedInject`**, the only exception to `@Inject constructor`: the ViewModel has an `@AssistedFactory` and the route passes the argument to `hiltViewModel`. `SavedStateHandle.toRoute()` would tie the feature to Navigation.
 - `XxxScreen(state, …, callbacks)` has no state of its own and has `@Preview`s for its main states (loading, error, content).
 - **One kind of content per screen file:** `XxxRoute.kt` is the host (ViewModel, state, effects; no layout), `XxxScreen.kt` is layout and its `@Preview`s, each component has its own file (`RateRow.kt`, `ConversionResult.kt`), `XxxFormatting.kt` has number formatting and `DomainError` messages, and `XxxPreviewData.kt` has the `internal` preview data.
 - `DomainError` becomes a message through an exhaustive `when` in the feature, without `else`, so a new error fails to compile until it has a text.
-- Display rounding: 2 decimals, `HALF_EVEN`, with the device `Locale` separators. Per-currency decimals are not implemented.
+- Display rounding is `HALF_EVEN` with the device `Locale` separators. Amounts have 2 decimals; rates have 4, or 4 significant digits below 1. Per-currency decimals are not implemented.
 - Tests build the ViewModel by hand with use cases over `:core:testing` fakes and `MainDispatcherRule`. Use `MainDispatcherRule(StandardTestDispatcher())` to observe intermediate states: with the default unconfined dispatcher, a load started in `init` finishes before the test can see `isLoading`.
 
-## :feature:rates (MVVM + UDF)
+## :feature:rates (MVVM + UDF, `com.dev.fxwatch.feature.rates`)
 
-Empty. Planned in spec 05, with the rate history detail and navigation.
+- **One `StateFlow<UiState>` per screen, events as functions, no effects channel.** Warnings are state fields shown in `WarningBanner`, so they stay visible while the data is old.
+- **`list/`:** `RatesViewModel` combines the load with the favorites through `stateIn(WhileSubscribed(5_000))`. The base is always EUR. A new load is ignored while another one runs.
+- **A failed refresh keeps the list:** with rates loaded the error goes to `refreshError`; `loadError` is only for an empty screen. `refreshError` is only about the rates, not the currency names.
+- **Rates without a known currency are left out**, like in the converter: Room keeps the last rate of retired currencies.
+- **Favorites can fail to read.** The flow is caught and shows the rates without favorites. `catch` ends it, so retry and refresh observe it again. Until then a toggle only observes it again: the stars are not reliable, and toggling would flip a stored favorite the user can't see. `ToggleFavoriteUseCase` also reads first and can throw, so `onToggleFavorite` catches it. Toggles run one at a time (`Mutex`), because the use case reads and then writes.
+- **`detail/`:** selecting a period cancels the previous load, so an old answer never replaces the new one. Offline data may not cover the period, so the dates of the first and last points are shown next to the change.
+- `RateChart` is a `Canvas` line placed by date. `Float` is used only for drawing coordinates.
 
 ## :feature:converter (MVI, `com.dev.fxwatch.feature.converter`)
 

@@ -10,6 +10,7 @@ Models mirror the API objects but are not DTOs; parsing belongs to the data laye
 - **Errors:** use `DomainResult`, not `kotlin.Result`, which only carries an untyped `Throwable`. Repositories return `DomainResult` and don't throw for expected failures. Only the data layer maps exceptions (`IOException`, HTTP codes) to `DomainError.Data`, and never with `runCatching`, which swallows `CancellationException`: rethrow it. Programming errors (e.g. rates with mixed bases) still throw (`require`).
 - **Adding a `DomainError` breaks every exhaustive `when` on it.** This is intended: the compiler points to every place that must handle the new case.
 - **Money is `BigDecimal`, dates are `java.time.LocalDate`.** `ConvertAmountUseCase` divides with `MathContext.DECIMAL64` (16 significant digits, `HALF_EVEN`). Rounding for display belongs to presentation, not the domain.
+- **`RateHistory.changePercent`** compares the first and last points with `DECIMAL64`. It is `null` with fewer than two points or a zero first rate.
 - **`ConvertAmountUseCase` is pure and synchronous.** It takes the rates as a parameter, so the converter loads them once and recomputes on every keystroke. Neither currency has to be the base: it goes through a cross rate, with the base counting as rate 1.
 - **"Today" is injected:** `GetRateHistoryUseCase` takes a `java.time.Clock` with no default value, bound by `ClockModule`. The binding is unscoped so each injection picks up the current system time zone.
 - `kotlinx-coroutines-core` is `api`, because `Flow` is part of the public API.
@@ -48,5 +49,6 @@ Models mirror the API objects but are not DTOs; parsing belongs to the data laye
 - **Inter is bundled** as static TTFs in `res/font` (OFL, `LICENSE-Inter.txt`), so it works offline and in previews. Every `Typography` style uses it.
 - Shapes: `small = 8.dp` (chips), `medium = 16.dp` (cards); buttons keep the Material 3 full shape.
 - Theme values are `internal`; only `FxWatchTheme`, `ExtendedColors`, `LocalExtendedColors` and the components are public.
-- Components (`component/`) are stateless and don't validate: features own the logic. Each one has a `@Preview` wrapped in `FxWatchTheme`. Add a component only when a feature uses it (`RateRow` arrives with `:feature:rates`).
-- The module has no `strings.xml`, so the `ErrorState` retry label ("Reintentar") is inline.
+- Components (`component/`) are stateless and don't validate: features own the logic. Each one has a `@Preview` wrapped in `FxWatchTheme`. Add a component only when a feature uses it. Components that need domain models stay in their feature (`RateRow`).
+- `FxWatchTopBar` shows the back arrow only when `onBack` isn't `null`.
+- The module has no `strings.xml`, so the `ErrorState` retry label ("Reintentar") and the `FxWatchTopBar` back description ("Volver") are inline.
