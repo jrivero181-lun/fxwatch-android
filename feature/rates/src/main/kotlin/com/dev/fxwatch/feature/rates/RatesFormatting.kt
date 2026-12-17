@@ -6,6 +6,9 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 import java.text.NumberFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 
 private val RATE_PRECISION = MathContext(4, RoundingMode.HALF_EVEN)
@@ -17,10 +20,15 @@ internal fun BigDecimal.formatRate(locale: Locale): String {
 }
 
 internal fun BigDecimal.formatChange(locale: Locale): String {
-    val rounded = setScale(2, RoundingMode.HALF_EVEN)
+    val rounded = roundChange()
     val sign = if (rounded.signum() > 0) "+" else ""
     return "$sign${rounded.format(locale, decimals = 2)}%"
 }
+
+internal fun BigDecimal.roundChange(): BigDecimal = setScale(2, RoundingMode.HALF_EVEN)
+
+internal fun LocalDate.formatDate(locale: Locale): String =
+    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(this)
 
 private fun BigDecimal.format(locale: Locale, decimals: Int): String = NumberFormat.getNumberInstance(locale).apply {
     minimumFractionDigits = decimals

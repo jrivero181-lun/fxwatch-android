@@ -1,6 +1,7 @@
 package com.dev.fxwatch.feature.rates
 
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -69,5 +70,13 @@ class RatesFormattingTest {
     @Test
     fun `changes use the locale separators`() {
         assertEquals("+10,50%", change("10.5", Locale.GERMANY))
+    }
+
+    @Test
+    fun `dates use the locale format`() {
+        val date = LocalDate.of(2026, 12, 15)
+
+        assertEquals("Dec 15, 2026", date.formatDate(Locale.US))
+        assertEquals("15.12.2026", date.formatDate(Locale.GERMANY))
     }
 }
