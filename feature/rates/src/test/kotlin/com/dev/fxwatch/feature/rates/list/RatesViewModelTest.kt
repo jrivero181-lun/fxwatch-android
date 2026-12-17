@@ -3,6 +3,7 @@ package com.dev.fxwatch.feature.rates.list
 import app.cash.turbine.test
 import com.dev.fxwatch.core.domain.repository.FavoritesRepository
 import com.dev.fxwatch.core.domain.result.DomainError
+import com.dev.fxwatch.core.domain.result.DomainResult
 import com.dev.fxwatch.core.domain.usecase.GetCurrenciesUseCase
 import com.dev.fxwatch.core.domain.usecase.GetLatestRatesUseCase
 import com.dev.fxwatch.core.domain.usecase.ObserveFavoritesUseCase
@@ -16,6 +17,7 @@ import com.dev.fxwatch.feature.rates.rate
 import java.io.IOException
 import java.math.BigDecimal
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -41,10 +43,16 @@ class RatesViewModelTest {
 
     private class UnreadableFavoritesRepository(val fake: FakeFavoritesRepository) : FavoritesRepository by fake {
         var readFails = false
+        var writeLatency = 0L
 
         override fun observeFavorites(): Flow<Set<String>> = flow {
             if (readFails) throw IOException()
             emitAll(fake.observeFavorites())
+        }
+
+        override suspend fun addFavorite(code: String): DomainResult<Unit> {
+            delay(writeLatency)
+            return fake.addFavorite(code)
         }
     }
 
@@ -85,10 +93,10 @@ class RatesViewModelTest {
     }
 
     @Test
-    fun `a rate without a known currency uses its code as name`() = runTest {
-        fakeRates.currencies = emptyList()
+    fun `a rate without a known currency is left out`() = runTest {
+        fakeRates.currencies = listOf(currency("GBP"), currency("USD"))
 
-        assertEquals("GBP", loadedViewModel().state.value.rates.first().name)
+        assertEquals(listOf("GBP", "USD"), loadedViewModel().codes())
     }
 
     @Test
@@ -111,6 +119,32 @@ class RatesViewModelTest {
         advanceUntilIdle()
         assertEquals(listOf("GBP", "JPY", "USD"), viewModel.codes())
         assertEquals(emptyList<String>(), viewModel.favoriteCodes())
+    }
+
+    @Test
+    fun `two quick toggles leave the favorite as it was`() = runTest {
+        val viewModel = loadedViewModel()
+
+        favorites.writeLatency = 100
+        viewModel.onToggleFavorite("USD")
+        viewModel.onToggleFavorite("USD")
+        advanceUntilIdle()
+
+        assertEquals(emptyList<String>(), viewModel.favoriteCodes())
+    }
+
+    @Test
+    fun `refreshing clears the error of a failed toggle`() = runTest {
+        val viewModel = loadedViewModel()
+        fakeFavorites.error = DomainError.Storage
+        viewModel.onToggleFavorite("USD")
+        advanceUntilIdle()
+        assertEquals(DomainError.Storage, viewModel.state.value.favoriteError)
+
+        viewModel.onRefresh()
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.favoriteError)
     }
 
     @Test
@@ -166,7 +200,8 @@ class RatesViewModelTest {
     }
 
     @Test
-    fun `a successful toggle observes the favorites again after a failed read`() = runTest {
+    fun `toggling after a failed read only observes the favorites again`() = runTest {
+        fakeFavorites.addFavorite("USD")
         favorites.readFails = true
         val viewModel = loadedViewModel()
 
@@ -221,6 +256,16 @@ class RatesViewModelTest {
         advanceUntilIdle()
 
         assertNull(viewModel.state.value.refreshError)
+    }
+
+    @Test
+    fun `fresh rates with cached currencies have no refreshError`() = runTest {
+        rates.currenciesRefreshError = DomainError.Server(500)
+
+        val state = loadedViewModel().state.value
+
+        assertNull(state.refreshError)
+        assertEquals(listOf("GBP", "JPY", "USD"), state.rates.map { it.code })
     }
 
     @Test

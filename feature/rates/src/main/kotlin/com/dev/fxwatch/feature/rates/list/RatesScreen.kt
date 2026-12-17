@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -73,8 +76,17 @@ private fun RatesList(
     onToggleFavorite: (String) -> Unit,
     onRateClick: (String) -> Unit
 ) {
+    val listState = rememberLazyListState()
+    val favorites = remember(state.rates) { state.rates.filter { it.isFavorite }.map { it.code } }
+
+    // Runs before layout, so the list keeps its position instead of following the first visible key.
+    DisposableEffect(favorites) {
+        listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+        onDispose {}
+    }
+
     PullToRefreshBox(isRefreshing = state.isRefreshing, onRefresh = onRefresh) {
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
             items(state.rates, key = { it.code }) { item ->
                 RateRow(
                     item = item,

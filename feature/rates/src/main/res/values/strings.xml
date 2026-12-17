@@ -3,6 +3,7 @@
     <string name="rates_add_favorite">Añadir %1$s a favoritos</string>
     <string name="rates_remove_favorite">Quitar %1$s de favoritos</string>
     <string name="rates_refresh_error">Mostrando tasas guardadas. %1$s</string>
+    <string name="rates_retry">Reintentar</string>
     <string name="rates_favorite_error">Hay un problema con tus favoritos. %1$s</string>
     <string name="rate_detail_title">EUR / %1$s</string>
     <string name="rate_detail_rate">1 EUR = %1$s %2$s</string>

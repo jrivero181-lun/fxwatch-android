@@ -26,9 +26,12 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @HiltViewModel
 class RatesViewModel @Inject constructor(
@@ -46,11 +49,15 @@ class RatesViewModel @Inject constructor(
     // A failed read ends the flow: each new value observes the favorites again.
     private val observation = MutableStateFlow(0)
 
+    // After a failed read the stars are not reliable, so a toggle would flip a value the user can't see.
+    private var favoritesUnreadable = false
+
     @OptIn(ExperimentalCoroutinesApi::class)
     private val favorites: Flow<Favorites> = observation.flatMapLatest {
         observeFavorites()
             .map { Favorites(codes = it) }
             .catch { emit(Favorites(error = DomainError.Storage)) }
+            .onEach { favoritesUnreadable = it.error != null }
     }
 
     val state: StateFlow<RatesUiState> = combine(loaded, favorites, toggleError) { loaded, favorites, toggleError ->
@@ -62,6 +69,7 @@ class RatesViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), RatesUiState())
 
+    private val toggleMutex = Mutex()
     private var loadJob: Job? = null
 
     init {
@@ -79,20 +87,26 @@ class RatesViewModel @Inject constructor(
     }
 
     fun onToggleFavorite(code: String) {
+        if (favoritesUnreadable) {
+            observeFavoritesAgain()
+            return
+        }
         viewModelScope.launch {
             val error = try {
-                toggleFavorite(code).errorOrNull()
+                toggleMutex.withLock { toggleFavorite(code) }.errorOrNull()
             } catch (e: CancellationException) {
                 throw e
             } catch (ignored: Exception) {
                 DomainError.Storage
             }
-            toggleError.value = error
-            if (error == null) observeFavoritesAgain()
+            if (error == null) observeFavoritesAgain() else toggleError.value = error
         }
     }
 
-    private fun observeFavoritesAgain() = observation.update { it + 1 }
+    private fun observeFavoritesAgain() {
+        toggleError.value = null
+        observation.update { it + 1 }
+    }
 
     private fun load(start: (RatesUiState) -> RatesUiState) {
         if (loadJob?.isActive == true) return
@@ -115,8 +129,11 @@ class RatesViewModel @Inject constructor(
         val names = currencies.data.associate { it.code to it.name }
         return RatesUiState(
             isLoading = false,
-            refreshError = currencies.refreshError ?: rates.refreshError,
-            rates = rates.data.map { RateItem(it.quote, names[it.quote] ?: it.quote, it.rate, isFavorite = false) }
+            refreshError = rates.refreshError,
+            // Room keeps the last rate of currencies that the API no longer offers.
+            rates = rates.data.mapNotNull { rate ->
+                names[rate.quote]?.let { RateItem(rate.quote, it, rate.rate, isFavorite = false) }
+            }
         )
     }
 

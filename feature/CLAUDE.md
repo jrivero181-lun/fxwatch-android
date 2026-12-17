@@ -17,8 +17,9 @@ Rules for the `:feature:*` modules. Global rules are in the root `CLAUDE.md`.
 
 - **One `StateFlow<UiState>` per screen, events as functions, no effects channel.** Warnings are state fields shown in `WarningBanner`, so they stay visible while the data is old.
 - **`list/`:** `RatesViewModel` combines the load with the favorites through `stateIn(WhileSubscribed(5_000))`. The base is always EUR. A new load is ignored while another one runs.
-- **A failed refresh keeps the list:** with rates loaded the error goes to `refreshError`; `loadError` is only for an empty screen.
-- **Favorites can fail to read.** The flow is caught and shows the rates without favorites. `catch` ends it, so retry, refresh and a successful toggle observe it again. `ToggleFavoriteUseCase` also reads first and can throw, so `onToggleFavorite` catches it.
+- **A failed refresh keeps the list:** with rates loaded the error goes to `refreshError`; `loadError` is only for an empty screen. `refreshError` is only about the rates, not the currency names.
+- **Rates without a known currency are left out**, like in the converter: Room keeps the last rate of retired currencies.
+- **Favorites can fail to read.** The flow is caught and shows the rates without favorites. `catch` ends it, so retry and refresh observe it again. Until then a toggle only observes it again: the stars are not reliable, and toggling would flip a stored favorite the user can't see. `ToggleFavoriteUseCase` also reads first and can throw, so `onToggleFavorite` catches it. Toggles run one at a time (`Mutex`), because the use case reads and then writes.
 - **`detail/`:** selecting a period cancels the previous load, so an old answer never replaces the new one. Offline data may not cover the period, so the dates of the first and last points are shown next to the change.
 - `RateChart` is a `Canvas` line placed by date. `Float` is used only for drawing coordinates.
 

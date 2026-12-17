@@ -55,7 +55,7 @@ fun RateDetailScreen(
         val history = state.history
         Column(modifier = Modifier.padding(padding)) {
             state.refreshError?.let {
-                WarningBanner(stringResource(R.string.rates_refresh_error, it.message(resources)))
+                WarningBanner(stringResource(R.string.rates_refresh_error, it.message(resources)), onRetry = onRetry)
             }
             PeriodSelector(selected = state.period, onSelect = onPeriodSelected)
             when {

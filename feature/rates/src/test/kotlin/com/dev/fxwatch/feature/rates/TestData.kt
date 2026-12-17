@@ -7,7 +7,9 @@ import com.dev.fxwatch.core.domain.model.ExchangeRate
 import com.dev.fxwatch.core.domain.model.RateHistory
 import com.dev.fxwatch.core.domain.model.RatePoint
 import com.dev.fxwatch.core.domain.repository.RatesRepository
+import com.dev.fxwatch.core.domain.result.DomainError
 import com.dev.fxwatch.core.domain.result.DomainResult
+import com.dev.fxwatch.core.domain.result.map
 import com.dev.fxwatch.core.testing.repository.FakeRatesRepository
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -32,8 +34,13 @@ internal class DelayedRatesRepository(private val fake: FakeRatesRepository) : R
 
     var latency = 0L
 
+    var currenciesRefreshError: DomainError.Data? = null
+
     var latestRatesCalls = 0
         private set
+
+    override suspend fun getCurrencies(): DomainResult<Cached<List<Currency>>> =
+        fake.getCurrencies().map { it.copy(refreshError = currenciesRefreshError ?: it.refreshError) }
 
     override suspend fun getLatestRates(base: String): DomainResult<Cached<List<ExchangeRate>>> {
         latestRatesCalls++

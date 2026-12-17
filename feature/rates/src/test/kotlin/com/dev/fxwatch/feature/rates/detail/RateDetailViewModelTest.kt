@@ -1,5 +1,6 @@
 package com.dev.fxwatch.feature.rates.detail
 
+import app.cash.turbine.test
 import com.dev.fxwatch.core.domain.model.HistoryPeriod
 import com.dev.fxwatch.core.domain.result.DomainError
 import com.dev.fxwatch.core.domain.usecase.GetRateHistoryUseCase
@@ -40,16 +41,14 @@ class RateDetailViewModelTest {
 
     @Test
     fun `starts loading a month of EUR against the quote`() = runTest {
-        val viewModel = viewModel()
-        assertEquals(RateDetailUiState(quote = "USD"), viewModel.state.value)
-
-        advanceUntilIdle()
-
+        viewModel().state.test {
+            assertEquals(RateDetailUiState(quote = "USD"), awaitItem())
+            assertEquals(
+                RateDetailUiState(quote = "USD", isLoading = false, history = rateHistory(*monthPoints)),
+                awaitItem()
+            )
+        }
         assertEquals(HistoryRequest("EUR", "USD", today.minusDays(30), today), fake.lastHistoryRequest)
-        assertEquals(
-            RateDetailUiState(quote = "USD", isLoading = false, history = rateHistory(*monthPoints)),
-            viewModel.state.value
-        )
     }
 
     @Test
@@ -57,12 +56,15 @@ class RateDetailViewModelTest {
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        viewModel.onPeriodSelected(HistoryPeriod.YEAR)
-        assertEquals(RateDetailUiState(quote = "USD", period = HistoryPeriod.YEAR), viewModel.state.value)
+        viewModel.state.test {
+            assertEquals(HistoryPeriod.MONTH, awaitItem().period)
 
-        advanceUntilIdle()
+            viewModel.onPeriodSelected(HistoryPeriod.YEAR)
+            val loading = RateDetailUiState(quote = "USD", period = HistoryPeriod.YEAR)
+            assertEquals(loading, awaitItem())
+            assertEquals(loading.copy(isLoading = false, history = rateHistory(*yearPoints)), awaitItem())
+        }
         assertEquals(HistoryRequest("EUR", "USD", today.minusDays(365), today), fake.lastHistoryRequest)
-        assertEquals(rateHistory(*yearPoints), viewModel.state.value.history)
     }
 
     @Test
