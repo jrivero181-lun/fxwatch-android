@@ -5,6 +5,7 @@ Guidance for Claude Code in this repository. Layer details live in nested files,
 - [`core/CLAUDE.md`](core/CLAUDE.md): decisions for domain, testing, network, database, data and the design system.
 - [`feature/CLAUDE.md`](feature/CLAUDE.md): ViewModel and screen rules, MVVM + UDF in rates, the MVI converter contract.
 - [`build-logic/CLAUDE.md`](build-logic/CLAUDE.md): detekt setup and the JVM test alias.
+- [`REVIEW.md`](REVIEW.md): what code review checks and how to write comments.
 
 ## Project state
 
