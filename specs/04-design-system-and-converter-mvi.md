@@ -1,6 +1,6 @@
 # SPEC 04 — Design system y conversor MVI
 
-> **Status:** Aprovado
+> **Status:** Implementado
 > **Depends on:** SPEC 02, SPEC 03
 > **Date:** 2026-12-15
 > **Objective:** Crear `:core:designsystem` con la paleta FxWatch e implementar `:feature:converter` con MVI (intent, estado, reducer puro y efectos), escribiendo primero los tests del reducer.
@@ -253,33 +253,33 @@ Total: 29 archivos, por debajo del límite de 30 por PR. No cabe ningún archivo
 
 ## Criterios de aceptación
 
-- [ ] `./gradlew ktlintCheck detekt testDebugUnitTest` termina con éxito.
-- [ ] `./gradlew assembleDebug assembleRelease` termina con éxito.
-- [ ] `:core:designsystem` existe y `FxWatchTheme` usa exactamente los 11 roles de la tabla y `success = #146C2E` en `ExtendedColors`.
-- [ ] `FxWatchTheme` no usa `dynamicLightColorScheme` ni `darkColorScheme`.
-- [ ] Todos los estilos de `Typography` usan la `FontFamily` Inter cargada desde `res/font`.
-- [ ] `AmountField`, `ErrorState`, `LoadingState` y `ConverterScreen` tienen al menos un `@Preview` cada uno.
-- [ ] `:feature:converter` no depende de `:core:data`, `:core:network` ni `:core:database`.
-- [ ] `ConverterReducer` no importa `kotlinx.coroutines` ni `androidx`.
-- [ ] `ConverterReducerTest` no usa `runTest` ni dispatchers, y su commit es anterior al de la implementación del reducer.
-- [ ] Test: `Loaded` con `refreshError` deja `isLoading = false`, guarda las tasas y emite un `ShowRefreshError`.
-- [ ] Test: `Loaded` sin `refreshError` no emite efectos.
-- [ ] Test: `Loaded` deja en `currencies` solo las divisas con tasa, base incluida.
-- [ ] Test: `LoadFailed` deja `isLoading = false` y `loadError` con el error.
-- [ ] Test: `AmountChanged("10,5")` con EUR→USD a 1.1 deja `result = 11.55`.
-- [ ] Test: `AmountChanged("1.234")` y `AmountChanged("abc")` no cambian el estado.
-- [ ] Test: `AmountChanged("")` deja `result = null` y `conversionError = null`.
-- [ ] Test: `SwapCurrencies` intercambia `from` y `to`, recalcula y emite `HideKeyboard`.
-- [ ] Test: `SelectFrom` y `SelectTo` recalculan y emiten `HideKeyboard`.
-- [ ] Test: una divisa sin tasa deja `result = null` y `conversionError = RateUnavailable`.
-- [ ] Test ViewModel: el estado inicial es `isLoading = true` y tras la carga contiene tasas y divisas.
-- [ ] Test ViewModel: con `refreshError` en el fake, `effects` emite un único `ShowRefreshError`.
-- [ ] Test ViewModel: con `error` en el fake, el estado tiene `loadError`; tras quitar el error, `Retry` carga los datos.
-- [ ] Test ViewModel: `SwapCurrencies` emite `HideKeyboard` por `effects`.
-- [ ] `:app` no cambia en este PR.
-- [ ] El `CLAUDE.md` raíz tiene 70 líneas o menos (hoy tiene 124) y enlaza a `core/CLAUDE.md`, `feature/CLAUDE.md` y `build-logic/CLAUDE.md`.
-- [ ] Cada decisión del `CLAUDE.md` anterior aparece en la raíz o en uno de los archivos de referencia.
-- [ ] Existe un PR titulado `feat(converter): design system and MVI converter` con 30 archivos o menos.
+- [x] `./gradlew ktlintCheck detekt testDebugUnitTest` termina con éxito.
+- [x] `./gradlew assembleDebug assembleRelease` termina con éxito.
+- [x] `:core:designsystem` existe y `FxWatchTheme` usa exactamente los 11 roles de la tabla y `success = #146C2E` en `ExtendedColors`.
+- [x] `FxWatchTheme` no usa `dynamicLightColorScheme` ni `darkColorScheme`.
+- [x] Todos los estilos de `Typography` usan la `FontFamily` Inter cargada desde `res/font`.
+- [x] `AmountField`, `ErrorState`, `LoadingState` y `ConverterScreen` tienen al menos un `@Preview` cada uno.
+- [x] `:feature:converter` no depende de `:core:data`, `:core:network` ni `:core:database`.
+- [x] `ConverterReducer` no importa `kotlinx.coroutines` ni `androidx`.
+- [x] `ConverterReducerTest` no usa `runTest` ni dispatchers, y su commit es anterior al de la implementación del reducer.
+- [x] Test: `Loaded` con `refreshError` deja `isLoading = false`, guarda las tasas y emite un `ShowRefreshError`.
+- [x] Test: `Loaded` sin `refreshError` no emite efectos.
+- [x] Test: `Loaded` deja en `currencies` solo las divisas con tasa, base incluida.
+- [x] Test: `LoadFailed` deja `isLoading = false` y `loadError` con el error.
+- [x] Test: `AmountChanged("10,5")` con EUR→USD a 1.1 deja `result = 11.55`.
+- [x] Test: `AmountChanged("1.234")` y `AmountChanged("abc")` no cambian el estado.
+- [x] Test: `AmountChanged("")` deja `result = null` y `conversionError = null`.
+- [x] Test: `SwapCurrencies` intercambia `from` y `to`, recalcula y emite `HideKeyboard`.
+- [x] Test: `SelectFrom` y `SelectTo` recalculan y emiten `HideKeyboard`.
+- [x] Test: una divisa sin tasa deja `result = null` y `conversionError = RateUnavailable`.
+- [x] Test ViewModel: el estado inicial es `isLoading = true` y tras la carga contiene tasas y divisas.
+- [x] Test ViewModel: con `refreshError` en el fake, `effects` emite un único `ShowRefreshError`.
+- [x] Test ViewModel: con `error` en el fake, el estado tiene `loadError`; tras quitar el error, `Retry` carga los datos.
+- [x] Test ViewModel: `SwapCurrencies` emite `HideKeyboard` por `effects`.
+- [x] `:app` no cambia en este PR.
+- [x] El `CLAUDE.md` raíz tiene 70 líneas o menos (hoy tiene 124) y enlaza a `core/CLAUDE.md`, `feature/CLAUDE.md` y `build-logic/CLAUDE.md`.
+- [x] Cada decisión del `CLAUDE.md` anterior aparece en la raíz o en uno de los archivos de referencia.
+- [x] Existe un PR titulado `feat(converter): design system and MVI converter` con 30 archivos o menos.
 
 ## Decisiones
 
