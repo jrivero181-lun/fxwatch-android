@@ -5,7 +5,7 @@ Rules for the `:feature:*` modules. Global rules are in the root `CLAUDE.md`.
 ## Common rules
 
 - Features depend only on `:core:domain` and `:core:designsystem` (added by `fxwatch.android.feature`). They never see the data layer or each other; `:app` integrates them.
-- ViewModels are `@HiltViewModel` with `@Inject constructor(useCases…)`. They are obtained with `hiltViewModel()` in the screen's top-level `XxxRoute` composable and never passed further down.
+- ViewModels are `@HiltViewModel` with `@Inject constructor(useCases…)`. Features never depend on Navigation: `:app` owns the destinations and passes arguments and callbacks to each `XxxRoute`. They are obtained with `hiltViewModel()` in the screen's top-level `XxxRoute` composable and never passed further down.
 - **Screen arguments use `@AssistedInject`**, the only exception to `@Inject constructor`: the ViewModel has an `@AssistedFactory` and the route passes the argument to `hiltViewModel`. `SavedStateHandle.toRoute()` would tie the feature to Navigation.
 - `XxxScreen(state, …, callbacks)` has no state of its own and has `@Preview`s for its main states (loading, error, content).
 - **One kind of content per screen file:** `XxxRoute.kt` is the host (ViewModel, state, effects; no layout), `XxxScreen.kt` is layout and its `@Preview`s, each component has its own file (`RateRow.kt`, `ConversionResult.kt`), `XxxFormatting.kt` has number formatting and `DomainError` messages, and `XxxPreviewData.kt` has the `internal` preview data.
@@ -31,4 +31,5 @@ Rules for the `:feature:*` modules. Global rules are in the root `CLAUDE.md`.
 - **One load serves every pair:** `init` and `Retry` fetch the currencies and the EUR rates in parallel (`async`); `ConvertAmountUseCase` handles cross rates. `Loaded` keeps only currencies with a rate, base included.
 - **`amountInput` is the raw text**, so `10,` survives. Valid input: empty, or 1 to 12 integer digits, an optional `,` or `.` and up to 2 decimals. Invalid input is ignored, so there is no input error state.
 - **Effects:** `ShowRefreshError` (snackbar, shown once) and `HideKeyboard` (after selecting or swapping currencies). `ConverterRoute` collects them with `repeatOnLifecycle(STARTED)` and shows the snackbar in its own `launch`, so it doesn't block later effects.
-- State is not saved across process death: the converter restarts empty with EUR→USD.
+- **`initialTo`** (`@Assisted`, nullable) sets the target currency when the converter is opened from a rate detail; `null` keeps EUR→USD. `ConverterRoute` takes an optional `onBack` for the top bar arrow.
+- State is not saved across process death: the converter restarts empty with EUR→USD (or EUR→`initialTo`).

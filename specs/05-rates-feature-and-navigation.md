@@ -222,12 +222,12 @@ fun ConverterRoute(modifier: Modifier = Modifier, initialTo: String? = null, onB
 | Nuevo | `specs/05-rates-feature-and-navigation.md` |
 | Modificados | `ConverterScreen.kt`, `feature/CLAUDE.md` |
 
-**PR 2 — `feat(rates): rates list and history detail` (27 archivos)**
+**PR 2 — `feat(rates): rates list and history detail` (28 archivos)**
 
 | Acción | Archivos |
 | --- | --- |
 | Nuevos en `feature/rates/src/main/kotlin/com/dev/fxwatch/feature/rates/list/` | `RatesUiState.kt`, `RatesViewModel.kt`, `RatesRoute.kt`, `RatesScreen.kt`, `RateRow.kt` |
-| Nuevos en `feature/rates/src/main/kotlin/com/dev/fxwatch/feature/rates/detail/` | `RateDetailUiState.kt`, `RateDetailViewModel.kt`, `RateDetailRoute.kt`, `RateDetailScreen.kt`, `RateChart.kt` |
+| Nuevos en `feature/rates/src/main/kotlin/com/dev/fxwatch/feature/rates/detail/` | `RateDetailUiState.kt`, `RateDetailViewModel.kt`, `RateDetailRoute.kt`, `RateDetailScreen.kt`, `PeriodSelector.kt`, `RateChart.kt` |
 | Nuevos en `feature/rates/src/main/kotlin/com/dev/fxwatch/feature/rates/` | `RatesFormatting.kt`, `RatesPreviewData.kt`, `WarningBanner.kt` |
 | Nuevos en `feature/rates/src/main/res/` | `values/strings.xml`, `drawable/ic_star.xml`, `drawable/ic_star_outline.xml` |
 | Nuevos en `feature/rates/src/test/kotlin/com/dev/fxwatch/feature/rates/` | `TestData.kt`, `RatesFormattingTest.kt`, `list/RatesViewModelTest.kt`, `detail/RateDetailViewModelTest.kt` |
@@ -247,9 +247,11 @@ fun ConverterRoute(modifier: Modifier = Modifier, initialTo: String? = null, onB
 | Modificados en `:feature:converter` | `ConverterRoute.kt`, `ConverterScreen.kt`, `ConverterViewModel.kt`, `ConverterViewModelTest.kt`, `res/values/strings.xml` |
 | Otros modificados | `gradle/libs.versions.toml`, `RepositoryModule.kt`, `CLAUDE.md`, `core/CLAUDE.md`, `feature/CLAUDE.md`, `README.md`, `specs/05-rates-feature-and-navigation.md` |
 
-En el PR 3 solo caben dos archivos más. Cada PR parte de `master` con el anterior ya fusionado.
+En el PR 3 solo caben dos archivos más. El PR 2 tiene uno más de lo previsto: `PeriodSelector.kt` va aparte porque detekt limita las funciones por archivo. Cada PR parte de `master` con el anterior ya fusionado.
 
 ## Plan de implementación
+
+**Progreso (2026-12-18):** PR 1 fusionado (#11). PR 2 fusionado (#12). PR 3 implementado (pasos 11 a 15), pendiente de abrir.
 
 ### PR 1: refactor del conversor
 
@@ -279,52 +281,52 @@ En el PR 3 solo caben dos archivos más. Cada PR parte de `master` con el anteri
 
 **Comunes a los tres PRs**
 
-- [ ] `./gradlew ktlintCheck detekt testDebugUnitTest` termina con éxito.
-- [ ] `./gradlew lintDebug assembleDebug assembleRelease` termina con éxito.
+- [x] `./gradlew ktlintCheck detekt testDebugUnitTest` termina con éxito.
+- [x] `./gradlew lintDebug assembleDebug assembleRelease` termina con éxito.
 - [ ] Cada PR tiene 30 archivos o menos, sigue la plantilla y usa el título de "Archivos por PR".
 
 **PR 1**
 
-- [ ] `ConverterScreen.kt` solo contiene composables de maquetación y previews: no usa `hiltViewModel` ni `LaunchedEffect`, ni define datos de preview.
-- [ ] `ConverterReducerTest` y `ConverterViewModelTest` pasan sin modificaciones.
+- [x] `ConverterScreen.kt` solo contiene composables de maquetación y previews: no usa `hiltViewModel` ni `LaunchedEffect`, ni define datos de preview.
+- [x] `ConverterReducerTest` y `ConverterViewModelTest` pasan sin modificaciones.
 
 **PR 2**
 
-- [ ] `:feature:rates` no depende de `:core:data`, `:core:network`, `:core:database` ni Navigation.
-- [ ] `RatesScreen.kt` y `RateDetailScreen.kt` cumplen la regla de archivos y tienen previews de carga, error y contenido.
-- [ ] Test: `changePercent` de 1.00 a 1.10 es 10, y de 1.10 a 0.99 es -10.
-- [ ] Test: `changePercent` es `null` con cero puntos, con un punto y con primera tasa cero.
-- [ ] Test: con `Locale.US`, `formatRate` da `1.0842` para 1.08423 y `0.00001235` para 0.000012346.
-- [ ] Test lista: el estado empieza con `isLoading = true` y tras la carga contiene las tasas con su nombre.
-- [ ] Test lista: con `USD` favorito y tasas de `GBP`, `JPY` y `USD`, el orden es `USD`, `GBP`, `JPY`.
-- [ ] Test lista: `onToggleFavorite` marca la divisa y la mueve al principio. Repetirlo la devuelve a su sitio.
-- [ ] Test lista: un fallo al guardar rellena `favoriteError` y no cambia la lista. El siguiente cambio correcto lo limpia.
-- [ ] Test lista: un fallo de lectura de favoritos rellena `favoriteError` y las tasas siguen visibles.
-- [ ] Test lista: `onToggleFavorite` con un fallo de lectura rellena `favoriteError` y no lanza ninguna excepción.
-- [ ] Test lista: tras un fallo de lectura, `onRefresh` vuelve a observar los favoritos, los muestra y limpia `favoriteError`.
-- [ ] Test lista: `onRefresh` activa `isRefreshing`, conserva la lista y termina con las tasas nuevas.
-- [ ] Test lista: `refreshError` queda en el estado junto a las tasas y se limpia tras un refresco correcto.
-- [ ] Test lista: si `onRefresh` termina en `Failure` con tasas ya cargadas, el error va a `refreshError`, `loadError` sigue en `null` y la lista no cambia.
-- [ ] Test lista: con `Failure` hay `loadError`, y `onRetry` carga los datos cuando el error desaparece.
-- [ ] El detalle muestra las fechas del primer y del último punto junto a la variación.
-- [ ] Test detalle: la primera carga pide EUR, la divisa recibida y un rango de 30 días.
-- [ ] Test detalle: `onPeriodSelected(YEAR)` pide un rango de 365 días y actualiza `period`.
-- [ ] Test detalle: con dos cambios de periodo seguidos, el estado final corresponde al último aunque la primera respuesta llegue más tarde.
-- [ ] Test detalle: `loadError`, `refreshError` y `onRetry` se comportan como en la lista.
+- [x] `:feature:rates` no depende de `:core:data`, `:core:network`, `:core:database` ni Navigation.
+- [x] `RatesScreen.kt` y `RateDetailScreen.kt` cumplen la regla de archivos y tienen previews de carga, error y contenido.
+- [x] Test: `changePercent` de 1.00 a 1.10 es 10, y de 1.10 a 0.99 es -10.
+- [x] Test: `changePercent` es `null` con cero puntos, con un punto y con primera tasa cero.
+- [x] Test: con `Locale.US`, `formatRate` da `1.0842` para 1.08423 y `0.00001235` para 0.000012346.
+- [x] Test lista: el estado empieza con `isLoading = true` y tras la carga contiene las tasas con su nombre.
+- [x] Test lista: con `USD` favorito y tasas de `GBP`, `JPY` y `USD`, el orden es `USD`, `GBP`, `JPY`.
+- [x] Test lista: `onToggleFavorite` marca la divisa y la mueve al principio. Repetirlo la devuelve a su sitio.
+- [x] Test lista: un fallo al guardar rellena `favoriteError` y no cambia la lista. El siguiente cambio correcto lo limpia.
+- [x] Test lista: un fallo de lectura de favoritos rellena `favoriteError` y las tasas siguen visibles.
+- [x] Test lista: `onToggleFavorite` con un fallo de lectura rellena `favoriteError` y no lanza ninguna excepción.
+- [x] Test lista: tras un fallo de lectura, `onRefresh` vuelve a observar los favoritos, los muestra y limpia `favoriteError`.
+- [x] Test lista: `onRefresh` activa `isRefreshing`, conserva la lista y termina con las tasas nuevas.
+- [x] Test lista: `refreshError` queda en el estado junto a las tasas y se limpia tras un refresco correcto.
+- [x] Test lista: si `onRefresh` termina en `Failure` con tasas ya cargadas, el error va a `refreshError`, `loadError` sigue en `null` y la lista no cambia.
+- [x] Test lista: con `Failure` hay `loadError`, y `onRetry` carga los datos cuando el error desaparece.
+- [x] El detalle muestra las fechas del primer y del último punto junto a la variación.
+- [x] Test detalle: la primera carga pide EUR, la divisa recibida y un rango de 30 días.
+- [x] Test detalle: `onPeriodSelected(YEAR)` pide un rango de 365 días y actualiza `period`.
+- [x] Test detalle: con dos cambios de periodo seguidos, el estado final corresponde al último aunque la primera respuesta llegue más tarde.
+- [x] Test detalle: `loadError`, `refreshError` y `onRetry` se comportan como en la lista.
 
 **PR 3**
 
-- [ ] Test: `ConverterViewModel` con `initialTo = "GBP"` empieza en EUR→GBP, y con `null` en EUR→USD.
-- [ ] `app/src/main` no contiene `Greeting`, `ui/theme/` ni `colors.xml`, y `MainActivity` usa el `FxWatchTheme` de `:core:designsystem`.
-- [ ] `./gradlew connectedDebugAndroidTest` pasa en un emulador.
-- [ ] `NavigationTest`: la app abre en Tasas, y la barra inferior lleva al Conversor y de vuelta.
-- [ ] `NavigationTest`: tocar una tasa abre su detalle sin barra inferior, y volver regresa a la lista.
-- [ ] `NavigationTest`: un doble toque en volver desde el detalle deja visible la lista de tasas.
-- [ ] `NavigationTest`: "Convertir" en el detalle de GBP abre el conversor en EUR→GBP, y volver regresa al detalle.
-- [ ] `NavigationTest`: un importe escrito en la pestaña Conversor sigue ahí tras pasar por Tasas.
-- [ ] Las implementaciones de los repositorios siguen siendo `internal`.
-- [ ] `README.md` contiene la tabla MVVM vs MVI con las ocho filas del paso 15 y marca como hecho el último punto del roadmap.
-- [ ] `CLAUDE.md` describe `:app` y `:feature:rates` como hechos y mantiene 70 líneas o menos.
+- [x] Test: `ConverterViewModel` con `initialTo = "GBP"` empieza en EUR→GBP, y con `null` en EUR→USD.
+- [x] `app/src/main` no contiene `Greeting`, `ui/theme/` ni `colors.xml`, y `MainActivity` usa el `FxWatchTheme` de `:core:designsystem`.
+- [x] `./gradlew connectedDebugAndroidTest` pasa en un emulador.
+- [x] `NavigationTest`: la app abre en Tasas, y la barra inferior lleva al Conversor y de vuelta.
+- [x] `NavigationTest`: tocar una tasa abre su detalle sin barra inferior, y volver regresa a la lista.
+- [x] `NavigationTest`: un doble toque en volver desde el detalle deja visible la lista de tasas.
+- [x] `NavigationTest`: "Convertir" en el detalle de GBP abre el conversor en EUR→GBP, y volver regresa al detalle.
+- [x] `NavigationTest`: un importe escrito en la pestaña Conversor sigue ahí tras pasar por Tasas.
+- [x] Las implementaciones de los repositorios siguen siendo `internal`.
+- [x] `README.md` contiene la tabla MVVM vs MVI con las ocho filas del paso 15 y marca como hecho el último punto del roadmap.
+- [x] `CLAUDE.md` describe `:app` y `:feature:rates` como hechos y mantiene 70 líneas o menos.
 
 ## Decisiones
 
