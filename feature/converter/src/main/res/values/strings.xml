@@ -1,4 +1,5 @@
 <resources>
+    <string name="converter_title">Conversor</string>
     <string name="converter_amount_label">Importe</string>
     <string name="converter_from_label">Desde</string>
     <string name="converter_to_label">Hacia</string>
