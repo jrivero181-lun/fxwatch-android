@@ -11,10 +11,11 @@ import dagger.hilt.components.SingletonComponent
 
 @Module
 @InstallIn(SingletonComponent::class)
-internal abstract class RepositoryModule {
+// Public so instrumented tests can replace it with @TestInstallIn.
+abstract class RepositoryModule {
     @Binds
-    abstract fun bindRatesRepository(repository: OfflineFirstRatesRepository): RatesRepository
+    internal abstract fun bindRatesRepository(repository: OfflineFirstRatesRepository): RatesRepository
 
     @Binds
-    abstract fun bindFavoritesRepository(repository: RoomFavoritesRepository): FavoritesRepository
+    internal abstract fun bindFavoritesRepository(repository: RoomFavoritesRepository): FavoritesRepository
 }

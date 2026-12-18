@@ -21,7 +21,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** Requests the base bindings, because Dagger doesn't validate bindings that nobody asks for. */
+/** Requests the base bindings; the repositories are the fakes of [FakeRepositoryModule]. */
 @HiltAndroidTest
 class DiGraphSmokeTest {
 
