@@ -36,7 +36,7 @@ Models mirror the API objects but are not DTOs; parsing belongs to the data laye
 
 ## :core:data (`com.dev.fxwatch.core.data`)
 
-- Only this module sees DTOs and entities. Mappers, repositories and modules are `internal`.
+- Only this module sees DTOs and entities. Mappers, repositories and modules are `internal`, except `RepositoryModule`: it is public so `:app` tests can name it in `@TestInstallIn(replaces)`, and its `@Binds` stay `internal`.
 - `dataCall` (`error/`) is the only place that maps exceptions to `DomainError.Data`.
 - `OfflineFirstRatesRepository` always tries the network first and always answers from Room.
 - `RoomFavoritesRepository` maps every write failure to `Storage` and applies `distinctUntilChanged()`, because Room re-emits after an ignored insert. Read failures propagate to the collector.

@@ -16,7 +16,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 
 @Composable
-fun ConverterRoute(modifier: Modifier = Modifier, viewModel: ConverterViewModel = hiltViewModel()) {
+fun ConverterRoute(modifier: Modifier = Modifier, initialTo: String? = null, onBack: (() -> Unit)? = null) {
+    val viewModel = hiltViewModel<ConverterViewModel, ConverterViewModel.Factory> { it.create(initialTo) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
@@ -41,6 +42,7 @@ fun ConverterRoute(modifier: Modifier = Modifier, viewModel: ConverterViewModel 
         state = state,
         snackbarHostState = snackbarHostState,
         onIntent = viewModel::onIntent,
-        modifier = modifier
+        modifier = modifier,
+        onBack = onBack
     )
 }

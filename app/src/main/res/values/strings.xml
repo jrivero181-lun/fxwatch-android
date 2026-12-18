@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">FxWatch</string>
+    <string name="nav_rates">Tasas</string>
+    <string name="nav_converter">Conversor</string>
 </resources>

@@ -47,7 +47,8 @@ class ConverterViewModelTest {
         latestRates = mapOf("EUR" to rates)
     }
 
-    private fun viewModel() = ConverterViewModel(
+    private fun viewModel(initialTo: String? = null) = ConverterViewModel(
+        initialTo = initialTo,
         getCurrencies = GetCurrenciesUseCase(repository),
         getLatestRates = GetLatestRatesUseCase(repository),
         reducer = ConverterReducer(ConvertAmountUseCase())
@@ -63,6 +64,22 @@ class ConverterViewModelTest {
             assertEquals(rates, loaded.rates)
             assertEquals(currencies, loaded.currencies)
         }
+    }
+
+    @Test
+    fun `initialTo starts the converter from EUR to that currency`() = runTest {
+        val state = viewModel(initialTo = "GBP").state.value
+
+        assertEquals("EUR", state.from)
+        assertEquals("GBP", state.to)
+    }
+
+    @Test
+    fun `without initialTo the converter starts from EUR to USD`() = runTest {
+        val state = viewModel(initialTo = null).state.value
+
+        assertEquals("EUR", state.from)
+        assertEquals("USD", state.to)
     }
 
     @Test

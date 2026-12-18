@@ -9,7 +9,9 @@ Guidance for Claude Code in this repository. Layer details live in nested files,
 
 ## Project state
 
-Done: domain and fakes, Hilt (spec 01), offline-first rates repository (spec 02), favorites (spec 03), design system and MVI converter (spec 04), `:feature:rates` (spec 05). Next (spec 05, last PR): navigation and wiring the features into `:app`. `:app` has `FxWatchApplication` (`@HiltAndroidApp`) but still holds the template `MainActivity` (`Greeting`) and `ui/theme/`: a placeholder to replace, not a pattern to follow. Its instrumented tests will replace `RepositoryModule` with `@TestInstallIn` modules that bind the fakes.
+Done: domain and fakes, Hilt (spec 01), offline-first rates repository (spec 02), favorites (spec 03), design system and MVI converter (spec 04), `:feature:rates` and navigation in `:app` (spec 05).
+
+Next, for future specs (full list under "Next" in `README.md`): first the known bugs (converter precision, favorites errors mapped in `RatesViewModel`), then rates pagination (15 to 20 items, through the API or locally, if it pays off), currency search shared through a domain use case for the rates list and the converter dropdowns, a favorites screen opened from the rates top bar, smoother loading and search, a Baseline Profile, the last update date in the list, design system texts as resources, and layouts updated to the upcoming designs. The items left out of spec 05 are listed there too.
 
 ## Modules
 
@@ -18,7 +20,8 @@ Done: domain and fakes, Hilt (spec 01), offline-first rates repository (spec 02)
 - `:core:database`: Room entities, DAOs, `FxWatchDatabase` and `DatabaseModule` (`fxwatch.android.room`).
 - `:core:data`: mappers, `dataCall`, repositories and the `ClockModule`, `DispatchersModule` and `RepositoryModule` bindings.
 - `:core:designsystem`: `FxWatchTheme` and shared Compose components (`fxwatch.android.library` + `fxwatch.android.compose`).
-- `:feature:converter`, `:feature:rates` (both done, not wired into `:app` yet): `fxwatch.android.feature` adds Compose, Hilt, `:core:domain`, `:core:designsystem` and, for tests, `:core:testing`.
+- `:feature:converter`, `:feature:rates`: `fxwatch.android.feature` adds Compose, Hilt, `:core:domain`, `:core:designsystem` and, for tests, `:core:testing`.
+- `:app`: `MainActivity` shows `FxWatchTheme { FxWatchApp() }`. `navigation/` owns the type-safe destinations, `FxWatchNavHost` and the bottom bar; features only get arguments and callbacks. Instrumented tests swap `RepositoryModule` for `FakeRepositoryModule` (`@TestInstallIn`).
 
 Dependencies: `:app` → `:feature:*` → `:core:domain` ← `:core:data` ← `:app`, `:core:data` → `:core:network`, `:core:database`, and `:feature:*` → `:core:designsystem`. Domain depends on nothing. Features never see the data layer or each other. Network and database don't depend on domain or on each other.
 

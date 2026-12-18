@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dev.fxwatch.core.designsystem.component.AmountField
 import com.dev.fxwatch.core.designsystem.component.ErrorState
+import com.dev.fxwatch.core.designsystem.component.FxWatchTopBar
 import com.dev.fxwatch.core.designsystem.component.LoadingState
 import com.dev.fxwatch.core.designsystem.theme.FxWatchTheme
 import com.dev.fxwatch.core.domain.result.DomainError
@@ -30,9 +31,14 @@ fun ConverterScreen(
     state: ConverterState,
     snackbarHostState: SnackbarHostState,
     onIntent: (ConverterIntent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null
 ) {
-    Scaffold(modifier = modifier, snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+    Scaffold(
+        modifier = modifier,
+        topBar = { FxWatchTopBar(title = stringResource(R.string.converter_title), onBack = onBack) },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
         val contentModifier = Modifier.padding(padding)
         val loadError = state.loadError
         when {

@@ -8,8 +8,10 @@ import com.dev.fxwatch.core.domain.usecase.GetLatestRatesUseCase
 import com.dev.fxwatch.feature.converter.ConverterAction.LoadFailed
 import com.dev.fxwatch.feature.converter.ConverterAction.LoadStarted
 import com.dev.fxwatch.feature.converter.ConverterAction.Loaded
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -20,14 +22,17 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-class ConverterViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = ConverterViewModel.Factory::class)
+class ConverterViewModel @AssistedInject constructor(
+    @Assisted initialTo: String?,
     private val getCurrencies: GetCurrenciesUseCase,
     private val getLatestRates: GetLatestRatesUseCase,
     private val reducer: ConverterReducer
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ConverterState())
+    private val _state = MutableStateFlow(
+        ConverterState().let { state -> if (initialTo != null) state.copy(to = initialTo) else state }
+    )
     val state: StateFlow<ConverterState> = _state.asStateFlow()
 
     private val _effects = Channel<ConverterEffect>(Channel.BUFFERED)
@@ -70,6 +75,11 @@ class ConverterViewModel @Inject constructor(
         var effects = emptyList<ConverterEffect>()
         _state.update { state -> reducer.reduce(state, action).also { effects = it.effects }.state }
         effects.forEach { _effects.trySend(it) }
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(initialTo: String?): ConverterViewModel
     }
 
     private companion object {
