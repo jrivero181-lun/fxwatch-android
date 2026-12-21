@@ -1,5 +1,8 @@
 package com.dev.fxwatch.feature.rates.list
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dev.fxwatch.core.domain.model.Cached
@@ -23,7 +26,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -48,10 +50,11 @@ class RatesViewModel @Inject constructor(
 
     private val loaded = MutableStateFlow(RatesUiState())
     private val filter = MutableStateFlow(RatesFilter.ALL)
-    private val _query = MutableStateFlow("")
+    private val appliedQuery = MutableStateFlow("")
 
-    // Apart from state, so the search field gets each character at once.
-    val query: StateFlow<String> = _query.asStateFlow()
+    // Snapshot state, so the search field gets each character in the same frame.
+    var query by mutableStateOf("")
+        private set
     private val toggleError = MutableStateFlow<DomainError?>(null)
 
     // A failed read ends the flow: each new value observes the favorites again.
@@ -73,11 +76,12 @@ class RatesViewModel @Inject constructor(
         favorites,
         toggleError,
         filter,
-        _query
+        appliedQuery
     ) { loaded, favorites, toggleError, filter, query ->
         loaded.copy(
             favoriteError = toggleError ?: favorites.error,
             filter = filter,
+            query = query,
             rates = loaded.rates
                 .map { it.copy(isFavorite = it.code in favorites.codes) }
                 .filter { filter == RatesFilter.ALL || it.isFavorite }
@@ -94,7 +98,8 @@ class RatesViewModel @Inject constructor(
     }
 
     fun onQueryChange(query: String) {
-        _query.value = query
+        this.query = query
+        appliedQuery.value = query
     }
 
     fun onFilterSelected(filter: RatesFilter) {

@@ -1,6 +1,5 @@
 package com.dev.fxwatch.feature.rates.list
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,11 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -32,7 +28,6 @@ import com.dev.fxwatch.core.domain.result.DomainError
 import com.dev.fxwatch.feature.rates.R
 import com.dev.fxwatch.feature.rates.message
 import com.dev.fxwatch.feature.rates.previewRatesState
-import kotlinx.coroutines.flow.drop
 
 @Composable
 fun RatesScreen(
@@ -59,16 +54,16 @@ fun RatesScreen(
                 onRetry = onRetry,
                 modifier = contentModifier
             )
-            else -> Column(modifier = contentModifier) {
-                RatesHeader(
-                    state = state,
-                    query = query,
-                    onQueryChange = onQueryChange,
-                    onFilterSelected = onFilterSelected,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-                RatesList(state, query, onRefresh, onToggleFavorite, onRateClick)
-            }
+            else -> RatesList(
+                state = state,
+                query = query,
+                onQueryChange = onQueryChange,
+                onFilterSelected = onFilterSelected,
+                onRefresh = onRefresh,
+                onToggleFavorite = onToggleFavorite,
+                onRateClick = onRateClick,
+                modifier = contentModifier
+            )
         }
     }
 }
@@ -78,13 +73,18 @@ fun RatesScreen(
 private fun RatesList(
     state: RatesUiState,
     query: String,
+    onQueryChange: (String) -> Unit,
+    onFilterSelected: (RatesFilter) -> Unit,
     onRefresh: () -> Unit,
     onToggleFavorite: (String) -> Unit,
-    onRateClick: (String) -> Unit
+    onRateClick: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
     val favorites = remember(state.rates) { state.rates.filter { it.isFavorite }.map { it.code } }
-    val search by rememberUpdatedState(state.filter to query)
+    // The search behind state.rates, which can arrive after the text field changes.
+    val search = state.filter to state.query
+    val shownSearch = remember { mutableStateOf(search) }
     val emptyMessage = emptyMessage(state, query)
 
     // Runs before layout, so the list keeps its position instead of following the first visible key.
@@ -93,13 +93,18 @@ private fun RatesList(
         onDispose {}
     }
 
-    // Skips the first value, so coming back to the tab keeps the position.
-    LaunchedEffect(listState) {
-        snapshotFlow { search }.drop(1).collect { listState.scrollToItem(0) }
+    // Starts from the current search, so coming back to the tab keeps the position.
+    DisposableEffect(search) {
+        if (search != shownSearch.value) {
+            shownSearch.value = search
+            listState.requestScrollToItem(0)
+        }
+        onDispose {}
     }
 
-    PullToRefreshBox(isRefreshing = state.isRefreshing, onRefresh = onRefresh) {
+    PullToRefreshBox(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = modifier) {
         LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
+            ratesHeader(state, query, onQueryChange, onFilterSelected)
             items(state.rates, key = { it.code }) { item ->
                 RateRow(
                     item = item,
@@ -175,7 +180,7 @@ private fun RatesContentPreview() {
 @Preview(showBackground = true)
 @Composable
 private fun RatesEmptySearchPreview() {
-    RatesPreview(RatesUiState(isLoading = false), query = "zzz")
+    RatesPreview(RatesUiState(isLoading = false, query = "zzz"), query = "zzz")
 }
 
 @Preview(showBackground = true)

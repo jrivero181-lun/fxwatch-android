@@ -1,9 +1,14 @@
 package com.dev.fxwatch.feature.rates.list
 
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
 import com.dev.fxwatch.core.designsystem.theme.FxWatchTheme
@@ -39,12 +44,17 @@ class RatesScreenTest {
         favoriteError: DomainError? = null
     ) = RatesUiState(isLoading = false, rates = rates, filter = filter, favoriteError = favoriteError)
 
-    private fun setScreen(state: RatesUiState, query: String = "") {
+    private fun manyRates() = (1..40).map { rateItem(code = "C%02d".format(it), name = "Moneda $it") }
+
+    private fun setScreen(state: RatesUiState, query: String = "") =
+        setScreen(mutableStateOf(state), mutableStateOf(query))
+
+    private fun setScreen(state: State<RatesUiState>, query: State<String>) {
         composeRule.setContent {
             FxWatchTheme {
                 RatesScreen(
-                    state = state,
-                    query = query,
+                    state = state.value,
+                    query = query.value,
                     onQueryChange = { queries += it },
                     onFilterSelected = { filters += it },
                     onRefresh = {},
@@ -105,5 +115,29 @@ class RatesScreenTest {
         composeRule.onNodeWithText(text(R.string.rates_empty_favorites)).assertDoesNotExist()
         val storage = text(R.string.rates_error_storage)
         composeRule.onNodeWithText(text(R.string.rates_favorite_error, storage)).assertExists()
+    }
+
+    @Test
+    fun wideningTheSearchScrollsToTheTopWhenTheQueryArrivesBeforeTheRates() {
+        val all = manyRates()
+        val state = mutableStateOf(loadedState(rates = all.drop(30)).copy(query = "3"))
+        val query = mutableStateOf("3")
+        setScreen(state, query)
+
+        query.value = ""
+        composeRule.waitForIdle()
+        state.value = loadedState(rates = all)
+
+        composeRule.onNodeWithText("C01").assertIsDisplayed()
+    }
+
+    @Test
+    fun scrollingTheListKeepsTheSearchFieldAndHidesTheDataStatus() {
+        setScreen(loadedState(rates = manyRates()))
+
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(30)
+
+        composeRule.onNodeWithContentDescription(text(R.string.rates_search_label)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.rates_data_status)).assertDoesNotExist()
     }
 }

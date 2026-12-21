@@ -331,8 +331,9 @@ class RatesViewModelTest {
         val viewModel = loadedViewModel()
 
         viewModel.onQueryChange("japones")
-        assertEquals("japones", viewModel.query.value)
+        assertEquals("japones", viewModel.query)
         advanceUntilIdle()
+        assertEquals("japones", viewModel.state.value.query)
         assertEquals(listOf("JPY"), viewModel.codes())
 
         viewModel.onQueryChange("gbp")
@@ -370,7 +371,7 @@ class RatesViewModelTest {
         advanceUntilIdle()
 
         assertEquals(RatesFilter.FAVORITES, viewModel.state.value.filter)
-        assertEquals("peso", viewModel.query.value)
+        assertEquals("peso", viewModel.query)
         assertEquals(listOf("MXN"), viewModel.codes())
     }
 

@@ -119,11 +119,12 @@ enum class RatesFilter { ALL, FAVORITES }
 data class RatesUiState(
     // campos actuales sin cambios
     val filter: RatesFilter = RatesFilter.ALL,
+    val query: String = "",
 )
 
 class RatesViewModel {
     val state: StateFlow<RatesUiState>
-    val query: StateFlow<String>
+    var query: String // mutableStateOf, private set
     fun onQueryChange(query: String)
     fun onFilterSelected(filter: RatesFilter)
     // funciones actuales sin cambios
@@ -135,7 +136,8 @@ class RatesViewModel {
 - El filtrado es local y sin debounce.
 - `loadError` y `refreshError` dependen de las tasas cargadas, no de las filtradas.
 - El filtro y la búsqueda se conservan al refrescar, al reintentar y al cambiar de pestaña.
-- `query` es un `StateFlow` aparte porque el texto de un campo debe actualizarse de forma síncrona. `combine` y `stateIn` pueden retrasarlo y perder caracteres.
+- `RatesViewModel.query` es estado de snapshot (`mutableStateOf`) para el campo de texto, que debe recibir cada carácter en el mismo frame. Un `StateFlow`, aunque sea aparte, llega un frame tarde a través de `collectAsStateWithLifecycle` y un teclado con composición puede perder o reordenar pulsaciones.
+- `RatesUiState.query` es la búsqueda ya aplicada a `rates`. La pantalla la usa para saber cuándo cambió la lista, nunca para pintar el campo.
 
 **Maquetación, de arriba abajo:**
 
@@ -158,9 +160,9 @@ class RatesViewModel {
 
 **Comportamiento:**
 
-- La cabecera, el buscador y los chips quedan fijos. Solo se desplaza la lista.
+- El estado de los datos y los banners son los primeros elementos de la `LazyColumn` y se desplazan con ella. El buscador y los chips son un `stickyHeader`: quedan fijos al desplazar. Así, en horizontal o con el teclado abierto, la lista siempre tiene espacio y se puede deslizar para refrescar.
 - Durante la carga y con `loadError` solo se ven el título y el estado correspondiente.
-- Cambiar el filtro o la búsqueda lleva la lista al principio. Marcar una favorita mantiene la posición, como hoy.
+- Cambiar el filtro o la búsqueda lleva la lista al principio, cuando `state` ya refleja el cambio (`state.filter` y `state.query`). Volver a la pestaña o marcar una favorita mantiene la posición, como hoy.
 - Con "Favoritas" activo, quitar una favorita retira su fila al momento.
 - Sin resultados de búsqueda: "No hay monedas que coincidan con «%1$s»."
 - "Favoritas" sin ninguna marcada y sin búsqueda: "Aún no tienes monedas favoritas." Si `favoriteError` no es `null`, solo se ve el banner.
@@ -324,6 +326,8 @@ Cada PR parte de `master` con el anterior ya fusionado.
 - [x] `RatesScreenTest`: una lista vacía muestra el mensaje de búsqueda o el de favoritas según el caso.
 - [x] En el emulador, cambiar de filtro con la lista desplazada la lleva al principio.
 - [x] En el emulador, escribir rápido en el buscador no pierde caracteres.
+- [x] `RatesScreenTest`: ampliar una búsqueda deja la lista al principio, aunque el texto llegue antes que las tasas filtradas.
+- [x] `RatesScreenTest`: al desplazar la lista, el buscador sigue visible y el estado de los datos no.
 - [x] El detalle muestra "USD / COP", chips nuevos, gráfico en tarjeta y botón de 48 dp.
 - [x] El fondo de todas las pantallas es `#F4FBF8`.
 
@@ -372,9 +376,13 @@ Se descarta filtrar con SQL: la lista ya está en memoria y Room no conoce los n
 **No: debounce en la búsqueda.**
 Son unas 170 monedas filtradas en memoria, sin red ni base de datos.
 
-**Sí: `query` en un `StateFlow` aparte.**
+**Sí: el texto del buscador como estado de snapshot en el ViewModel.**
 Es una excepción a la regla de un solo `StateFlow` por pantalla, y se documenta en `feature/CLAUDE.md`.
-Se descarta guardar el texto en `RatesUiState`, porque pasa por `combine` y puede llegar tarde al campo.
+Se descarta un `StateFlow` aparte (la primera versión del PR 2): `collectAsStateWithLifecycle` lo entrega un frame tarde. Se descarta también leer el texto de `RatesUiState`, que pasa por `combine`.
+
+**Sí: solo el buscador y los chips fijos.**
+Con toda la cabecera fija, en horizontal y con un banner la lista se quedaba sin espacio.
+El estado de los datos y los banners se desplazan con la lista; se descarta una cabecera colapsable, que añade más código para el mismo resultado.
 
 **Sí: favoritas primero con "Todas" activo.**
 Es el comportamiento actual y coincide con el orden del boceto.
@@ -428,7 +436,7 @@ Un único PR superaría los 30 archivos.
 | Los TTF de Inter incluidos no tienen la función `tnum` | Comprobarlo en el paso 4. Si falta, sustituirlos por los TTF estáticos oficiales. |
 | El diseño usa peso 700 en los códigos y la app solo incluye 400, 500 y 600 | Usar 600. No se añade otra fuente. |
 | Algunos idiomas escriben 1000 sin separador de miles | Se acepta el formato del `Locale`. Los tests usan `Locale.US`. |
-| Con el teclado abierto o en horizontal, la cabecera fija deja poco espacio a la lista | Comprobarlo en el emulador en el paso 7 y anotar el resultado en el PR. |
+| Con el teclado abierto o en horizontal, el buscador y los chips fijos dejan poco espacio a la lista | Solo ellos quedan fijos; el estado de los datos y los banners se desplazan. Comprobarlo en el emulador en el paso 7. |
 | Los tests instrumentados no se ejecutan en CI | Ejecutarlos en local antes de abrir cada PR e indicarlo en la plantilla. |
 
 ## Lo que **no** está en este spec
