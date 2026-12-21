@@ -4,7 +4,7 @@ import com.dev.fxwatch.buildlogic.pluginId
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 
-/** Feature module: Android library + Compose + ViewModel, wired to :core:domain, :core:designsystem and :core:testing. */
+/** Feature module: Android library + Compose + ViewModel, wired to :core:domain, :core:designsystem and test tools. */
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
@@ -20,6 +20,10 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                 add("implementation", libs.lib("androidx-lifecycle-viewmodel-compose"))
                 add("implementation", libs.lib("androidx-hilt-lifecycle-viewmodel-compose"))
                 add("testImplementation", project(":core:testing"))
+                add("androidTestImplementation", libs.lib("androidx-compose-ui-test-junit4"))
+                add("androidTestImplementation", libs.lib("androidx-espresso-core"))
+                add("androidTestImplementation", libs.lib("androidx-junit"))
+                add("debugImplementation", libs.lib("androidx-compose-ui-test-manifest"))
             }
         }
     }

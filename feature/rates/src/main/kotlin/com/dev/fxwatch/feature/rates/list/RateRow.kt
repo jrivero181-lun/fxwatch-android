@@ -1,10 +1,11 @@
 package com.dev.fxwatch.feature.rates.list
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,25 +30,33 @@ import com.dev.fxwatch.feature.rates.previewRateItem
 internal fun RateRow(item: RateItem, onClick: () -> Unit, onToggleFavorite: () -> Unit, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val rate = remember(item.rate, locale) { item.rate.formatRate(locale) }
+    val typography = MaterialTheme.typography
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            // The star button adds 14 dp around its 20 dp icon, so the icon ends 20 dp from the edge.
+            .padding(start = 20.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(text = item.code, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = item.name,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        Text(text = rate, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = item.code,
+            modifier = Modifier.widthIn(min = 44.dp),
+            style = typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            text = item.name,
+            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+            style = typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = rate,
+            style = typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
+        )
         FavoriteButton(item, onToggleFavorite)
     }
 }
@@ -55,13 +65,13 @@ internal fun RateRow(item: RateItem, onClick: () -> Unit, onToggleFavorite: () -
 private fun FavoriteButton(item: RateItem, onClick: () -> Unit) {
     val icon = if (item.isFavorite) R.drawable.ic_star else R.drawable.ic_star_outline
     val description = if (item.isFavorite) R.string.rates_remove_favorite else R.string.rates_add_favorite
-    val colors = MaterialTheme.colorScheme
 
     IconButton(onClick = onClick) {
         Icon(
             painter = painterResource(icon),
             contentDescription = stringResource(description, item.code),
-            tint = if (item.isFavorite) colors.primary else colors.onSurfaceVariant
+            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.primary
         )
     }
 }

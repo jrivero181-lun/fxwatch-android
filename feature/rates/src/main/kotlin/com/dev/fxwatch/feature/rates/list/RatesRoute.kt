@@ -13,6 +13,9 @@ fun RatesRoute(onRateClick: (String) -> Unit, modifier: Modifier = Modifier) {
 
     RatesScreen(
         state = state,
+        query = viewModel.query,
+        onQueryChange = viewModel::onQueryChange,
+        onFilterSelected = viewModel::onFilterSelected,
         onRefresh = viewModel::onRefresh,
         onRetry = viewModel::onRetry,
         onToggleFavorite = viewModel::onToggleFavorite,

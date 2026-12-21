@@ -1,11 +1,19 @@
 <resources>
-    <string name="rates_title">Tasas de 1 USD</string>
+    <string name="rates_title">Tasas de hoy</string>
+    <string name="rates_data_status">Base USD · disponible sin conexión</string>
+    <string name="rates_search_label">Buscar moneda</string>
+    <string name="rates_search_placeholder">EUR, peso, yen…</string>
+    <string name="rates_filter_all">Todas</string>
+    <string name="rates_filter_favorites">Favoritas</string>
+    <string name="rates_empty_search">No hay monedas que coincidan con «%1$s».</string>
+    <string name="rates_empty_favorites">Aún no tienes monedas favoritas.</string>
     <string name="rates_add_favorite">Añadir %1$s a favoritos</string>
     <string name="rates_remove_favorite">Quitar %1$s de favoritos</string>
     <string name="rates_refresh_error">Mostrando tasas guardadas. %1$s</string>
     <string name="rates_retry">Reintentar</string>
     <string name="rates_favorite_error">Hay un problema con tus favoritos. %1$s</string>
     <string name="rate_detail_title">USD / %1$s</string>
+    <string name="rate_detail_base">1 USD</string>
     <string name="rate_detail_rate">1 USD = %1$s %2$s</string>
     <string name="rate_detail_dates">%1$s – %2$s</string>
     <string name="rate_detail_not_enough_data">No hay datos suficientes para este periodo.</string>

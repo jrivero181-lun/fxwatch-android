@@ -1,5 +1,8 @@
 package com.dev.fxwatch.feature.rates.list
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dev.fxwatch.core.domain.model.Cached
@@ -10,6 +13,7 @@ import com.dev.fxwatch.core.domain.result.errorOrNull
 import com.dev.fxwatch.core.domain.result.fold
 import com.dev.fxwatch.core.domain.usecase.GetCurrenciesUseCase
 import com.dev.fxwatch.core.domain.usecase.GetLatestRatesUseCase
+import com.dev.fxwatch.core.domain.usecase.MatchesCurrencyQueryUseCase
 import com.dev.fxwatch.core.domain.usecase.ObserveFavoritesUseCase
 import com.dev.fxwatch.core.domain.usecase.ToggleFavoriteUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,12 +42,19 @@ class RatesViewModel @Inject constructor(
     private val getCurrencies: GetCurrenciesUseCase,
     private val getLatestRates: GetLatestRatesUseCase,
     private val toggleFavorite: ToggleFavoriteUseCase,
-    observeFavorites: ObserveFavoritesUseCase
+    observeFavorites: ObserveFavoritesUseCase,
+    private val matchesQuery: MatchesCurrencyQueryUseCase
 ) : ViewModel() {
 
     private data class Favorites(val codes: Set<String> = emptySet(), val error: DomainError? = null)
 
     private val loaded = MutableStateFlow(RatesUiState())
+    private val filter = MutableStateFlow(RatesFilter.ALL)
+    private val appliedQuery = MutableStateFlow("")
+
+    // Snapshot state, so the search field gets each character in the same frame.
+    var query by mutableStateOf("")
+        private set
     private val toggleError = MutableStateFlow<DomainError?>(null)
 
     // A failed read ends the flow: each new value observes the favorites again.
@@ -60,11 +71,21 @@ class RatesViewModel @Inject constructor(
             .onEach { favoritesUnreadable = it.error != null }
     }
 
-    val state: StateFlow<RatesUiState> = combine(loaded, favorites, toggleError) { loaded, favorites, toggleError ->
+    val state: StateFlow<RatesUiState> = combine(
+        loaded,
+        favorites,
+        toggleError,
+        filter,
+        appliedQuery
+    ) { loaded, favorites, toggleError, filter, query ->
         loaded.copy(
             favoriteError = toggleError ?: favorites.error,
+            filter = filter,
+            query = query,
             rates = loaded.rates
                 .map { it.copy(isFavorite = it.code in favorites.codes) }
+                .filter { filter == RatesFilter.ALL || it.isFavorite }
+                .filter { matchesQuery(query, it.code, it.name) }
                 .sortedWith(compareByDescending<RateItem> { it.isFavorite }.thenBy { it.code })
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), RatesUiState())
@@ -74,6 +95,15 @@ class RatesViewModel @Inject constructor(
 
     init {
         load { it.copy(isLoading = true) }
+    }
+
+    fun onQueryChange(query: String) {
+        this.query = query
+        appliedQuery.value = query
+    }
+
+    fun onFilterSelected(filter: RatesFilter) {
+        this.filter.value = filter
     }
 
     fun onRefresh() {
