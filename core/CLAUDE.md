@@ -13,6 +13,7 @@ Models mirror the API objects but are not DTOs; parsing belongs to the data laye
 - **`RateHistory.changePercent`** compares the first and last points with `DECIMAL64`. It is `null` with fewer than two points or a zero first rate.
 - **`ConvertAmountUseCase` is pure and synchronous.** It takes the rates as a parameter, so the converter loads them once and recomputes on every keystroke. Neither currency has to be the base: it goes through a cross rate, with the base counting as rate 1.
 - **"Today" is injected:** `GetRateHistoryUseCase` takes a `java.time.Clock` with no default value, bound by `ClockModule`. The binding is unscoped so each injection picks up the current system time zone.
+- **Currency names follow the device language:** `GetCurrenciesUseCase` takes a `Provider<Locale>` (bound by `LocaleModule`, unscoped) and reads it on every call. Only `FIAT` names are replaced, by `java.util.Currency` names with a capital first letter. Unknown codes, or names equal to the code, keep the API name. Tests that don't check names use `CurrencyType.OTHER`, so they don't depend on the JDK or device names.
 - `kotlinx-coroutines-core` is `api`, because `Flow` is part of the public API.
 - `javax.inject` is `api` and is the only DI dependency. The `@IoDispatcher` and `@DefaultDispatcher` qualifiers live in `di/`, visible to features and data; their bindings live in `:core:data`.
 

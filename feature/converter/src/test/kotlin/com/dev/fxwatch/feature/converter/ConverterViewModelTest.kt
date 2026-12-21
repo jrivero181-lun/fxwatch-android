@@ -12,6 +12,7 @@ import com.dev.fxwatch.core.testing.MainDispatcherRule
 import com.dev.fxwatch.core.testing.repository.FakeRatesRepository
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.Locale
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -33,23 +34,23 @@ class ConverterViewModelTest {
         code = code,
         name = "$code name",
         symbol = null,
-        type = CurrencyType.FIAT
+        type = CurrencyType.OTHER
     )
 
     private fun rate(quote: String, value: String) =
-        ExchangeRate(LocalDate.of(2026, 12, 15), "EUR", quote, BigDecimal(value))
+        ExchangeRate(LocalDate.of(2026, 12, 15), "USD", quote, BigDecimal(value))
 
-    private val rates = listOf(rate("GBP", "0.5"), rate("USD", "1.1"))
-    private val currencies = listOf(currency("EUR"), currency("GBP"), currency("USD"))
+    private val rates = listOf(rate("COP", "3912.5"), rate("EUR", "0.92"), rate("GBP", "0.79"))
+    private val currencies = listOf(currency("COP"), currency("EUR"), currency("GBP"), currency("USD"))
 
     private val repository = FakeRatesRepository().apply {
         currencies = this@ConverterViewModelTest.currencies
-        latestRates = mapOf("EUR" to rates)
+        latestRates = mapOf("USD" to rates)
     }
 
     private fun viewModel(initialTo: String? = null) = ConverterViewModel(
         initialTo = initialTo,
-        getCurrencies = GetCurrenciesUseCase(repository),
+        getCurrencies = GetCurrenciesUseCase(repository) { Locale.US },
         getLatestRates = GetLatestRatesUseCase(repository),
         reducer = ConverterReducer(ConvertAmountUseCase())
     )
@@ -67,19 +68,19 @@ class ConverterViewModelTest {
     }
 
     @Test
-    fun `initialTo starts the converter from EUR to that currency`() = runTest {
-        val state = viewModel(initialTo = "GBP").state.value
+    fun `initialTo starts the converter from USD to that currency`() = runTest {
+        val state = viewModel(initialTo = "EUR").state.value
 
-        assertEquals("EUR", state.from)
-        assertEquals("GBP", state.to)
+        assertEquals("USD", state.from)
+        assertEquals("EUR", state.to)
     }
 
     @Test
-    fun `without initialTo the converter starts from EUR to USD`() = runTest {
+    fun `without initialTo the converter starts from USD to COP`() = runTest {
         val state = viewModel(initialTo = null).state.value
 
-        assertEquals("EUR", state.from)
-        assertEquals("USD", state.to)
+        assertEquals("USD", state.from)
+        assertEquals("COP", state.to)
     }
 
     @Test

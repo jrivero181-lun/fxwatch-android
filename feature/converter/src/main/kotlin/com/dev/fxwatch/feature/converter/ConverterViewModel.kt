@@ -83,7 +83,7 @@ class ConverterViewModel @AssistedInject constructor(
     }
 
     private companion object {
-        // One EUR-based load serves every pair through cross rates.
-        const val RATES_BASE = "EUR"
+        // One USD-based load serves every pair through cross rates.
+        const val RATES_BASE = "USD"
     }
 }

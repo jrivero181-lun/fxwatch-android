@@ -25,9 +25,9 @@ object FakeRepositoryModule {
     @Provides
     @Singleton
     fun provideRatesRepository(): RatesRepository = FakeRatesRepository().apply {
-        currencies = listOf(currency("EUR"), currency("GBP"), currency("USD"))
-        latestRates = mapOf("EUR" to listOf(rate("GBP", "0.85"), rate("USD", "1.08")))
-        history = RateHistory(base = "EUR", quote = "GBP", points = listOf(point(2, "0.84"), point(0, "0.85")))
+        currencies = listOf(currency("COP"), currency("EUR"), currency("GBP"), currency("USD"))
+        latestRates = mapOf("USD" to listOf(rate("COP", "3912.5"), rate("EUR", "0.92"), rate("GBP", "0.79")))
+        history = RateHistory(base = "USD", quote = "GBP", points = listOf(point(2, "0.78"), point(0, "0.79")))
     }
 
     @Provides
@@ -36,11 +36,12 @@ object FakeRepositoryModule {
 
     private val today: LocalDate = LocalDate.now()
 
+    // OTHER keeps the given name, so tests don't depend on the device currency names.
     private fun currency(code: String, name: String = "$code name") =
-        Currency(code = code, name = name, symbol = null, type = CurrencyType.FIAT)
+        Currency(code = code, name = name, symbol = null, type = CurrencyType.OTHER)
 
     private fun rate(quote: String, value: String) =
-        ExchangeRate(date = today, base = "EUR", quote = quote, rate = BigDecimal(value))
+        ExchangeRate(date = today, base = "USD", quote = quote, rate = BigDecimal(value))
 
     private fun point(daysAgo: Long, value: String) = RatePoint(today.minusDays(daysAgo), BigDecimal(value))
 }

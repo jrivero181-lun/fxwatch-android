@@ -143,7 +143,7 @@ class RatesViewModel @Inject constructor(
     }
 
     private companion object {
-        const val RATES_BASE = "EUR"
+        const val RATES_BASE = "USD"
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }

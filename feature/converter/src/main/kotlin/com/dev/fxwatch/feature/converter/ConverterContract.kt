@@ -30,8 +30,8 @@ data class ConverterState(
     val loadError: DomainError? = null,
     val currencies: List<Currency> = emptyList(),
     val rates: List<ExchangeRate> = emptyList(),
-    val from: String = "EUR",
-    val to: String = "USD",
+    val from: String = "USD",
+    val to: String = "COP",
     val amountInput: String = "",
     val result: BigDecimal? = null,
     val conversionError: DomainError.Validation? = null

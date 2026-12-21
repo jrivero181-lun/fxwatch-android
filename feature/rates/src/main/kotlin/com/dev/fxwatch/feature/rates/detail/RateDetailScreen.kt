@@ -140,13 +140,13 @@ private fun RateDetailPreview(state: RateDetailUiState) {
 @Preview(showBackground = true)
 @Composable
 private fun RateDetailLoadingPreview() {
-    RateDetailPreview(RateDetailUiState(quote = "USD"))
+    RateDetailPreview(RateDetailUiState(quote = "COP"))
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun RateDetailErrorPreview() {
-    RateDetailPreview(RateDetailUiState(quote = "USD", isLoading = false, loadError = DomainError.Network))
+    RateDetailPreview(RateDetailUiState(quote = "COP", isLoading = false, loadError = DomainError.Network))
 }
 
 @Preview(showBackground = true)

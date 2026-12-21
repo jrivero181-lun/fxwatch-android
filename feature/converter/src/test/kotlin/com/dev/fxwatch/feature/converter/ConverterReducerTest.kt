@@ -34,13 +34,13 @@ class ConverterReducerTest {
         type = CurrencyType.FIAT
     )
 
-    private fun rate(quote: String, value: String, base: String = "EUR") =
+    private fun rate(quote: String, value: String, base: String = "USD") =
         ExchangeRate(LocalDate.of(2026, 12, 15), base, quote, BigDecimal(value))
 
-    private val rates = listOf(rate("USD", "1.1"), rate("GBP", "0.5"))
-    private val currencies = listOf(currency("EUR"), currency("GBP"), currency("USD"))
+    private val rates = listOf(rate("EUR", "1.1"), rate("GBP", "0.5"))
+    private val currencies = listOf(currency("USD"), currency("GBP"), currency("EUR"))
 
-    private fun loadedState(amountInput: String = "", from: String = "EUR", to: String = "USD") = ConverterState(
+    private fun loadedState(amountInput: String = "", from: String = "USD", to: String = "EUR") = ConverterState(
         isLoading = false,
         currencies = currencies,
         rates = rates,
@@ -84,16 +84,18 @@ class ConverterReducerTest {
 
     @Test
     fun `Loaded keeps only the currencies with a rate, base included`() {
-        val all = listOf(currency("EUR"), currency("GBP"), currency("JPY"), currency("USD"))
+        val all = listOf(currency("USD"), currency("GBP"), currency("JPY"), currency("EUR"))
 
         val update = reducer.reduce(ConverterState(), Loaded(all, rates, null))
 
-        assertEquals(listOf("EUR", "GBP", "USD"), update.state.currencies.map { it.code })
+        assertEquals(listOf("USD", "GBP", "EUR"), update.state.currencies.map { it.code })
     }
 
     @Test
     fun `Loaded recalculates the result of a typed amount`() {
-        val update = reducer.reduce(ConverterState(amountInput = "10"), Loaded(currencies, rates, null))
+        val state = ConverterState(amountInput = "10", from = "USD", to = "EUR")
+
+        val update = reducer.reduce(state, Loaded(currencies, rates, null))
 
         assertResult("11", update.state)
     }
@@ -107,7 +109,7 @@ class ConverterReducerTest {
     }
 
     @Test
-    fun `AmountChanged with a comma decimal converts EUR to USD`() {
+    fun `AmountChanged with a comma decimal converts USD to EUR`() {
         val update = reducer.reduce(loadedState(), AmountChanged("10,5"))
 
         assertEquals("10,5", update.state.amountInput)
@@ -163,8 +165,8 @@ class ConverterReducerTest {
     fun `SwapCurrencies swaps from and to, recalculates and emits HideKeyboard`() {
         val update = reducer.reduce(loadedState(amountInput = "11"), SwapCurrencies)
 
-        assertEquals("USD", update.state.from)
-        assertEquals("EUR", update.state.to)
+        assertEquals("EUR", update.state.from)
+        assertEquals("USD", update.state.to)
         assertResult("10", update.state)
         assertEquals(listOf(HideKeyboard), update.effects)
     }
@@ -199,7 +201,7 @@ class ConverterReducerTest {
     fun `a valid conversion clears a previous conversion error`() {
         val state = reducer.reduce(loadedState(amountInput = "10"), SelectTo("JPY")).state
 
-        val update = reducer.reduce(state, SelectTo("USD"))
+        val update = reducer.reduce(state, SelectTo("EUR"))
 
         assertResult("11", update.state)
     }
