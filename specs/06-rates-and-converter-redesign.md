@@ -305,27 +305,27 @@ Cada PR parte de `master` con el anterior ya fusionado.
 
 **PR 1**
 
-- [ ] Test: con `Locale` español, COP se llama "Peso colombiano".
-- [ ] Test: una criptomoneda y un código que Java no conoce mantienen el nombre de la API.
-- [ ] Test: la lista, el detalle y el conversor piden tasas con base `USD`.
-- [ ] Test: `ConverterViewModel` empieza en USD → COP, y con `initialTo = "EUR"` en USD → EUR.
-- [ ] La lista contiene EUR y no contiene USD.
-- [ ] Ningún texto de `:feature:rates` menciona EUR o euro como base.
+- [x] Test: con `Locale` español, COP se llama "Peso colombiano".
+- [x] Test: una criptomoneda y un código que Java no conoce mantienen el nombre de la API.
+- [x] Test: la lista, el detalle y el conversor piden tasas con base `USD`.
+- [x] Test: `ConverterViewModel` empieza en USD → COP, y con `initialTo = "EUR"` en USD → EUR.
+- [x] La lista contiene EUR y no contiene USD.
+- [x] Ningún texto de `:feature:rates` menciona EUR o euro como base.
 
 **PR 2**
 
-- [ ] Test: "peso", "PESO" y " peso " coinciden con "Peso colombiano"; "japones" coincide con "Yen japonés"; "cop" coincide por código.
-- [ ] Test: una consulta en blanco coincide con cualquier moneda.
-- [ ] Test lista: con `FAVORITES`, `rates` solo contiene favoritas, y quitar una la retira.
-- [ ] Test lista: la búsqueda y el filtro se aplican a la vez.
-- [ ] Test lista: `onRefresh` conserva el filtro y la búsqueda.
-- [ ] Test lista: si un refresco falla con una búsqueda sin resultados, el error va a `refreshError` y `loadError` sigue en `null`.
-- [ ] `RatesScreenTest`: tocar un chip, escribir en el buscador y tocar una estrella llaman a su callback con el valor correcto.
-- [ ] `RatesScreenTest`: una lista vacía muestra el mensaje de búsqueda o el de favoritas según el caso.
-- [ ] En el emulador, cambiar de filtro con la lista desplazada la lleva al principio.
-- [ ] En el emulador, escribir rápido en el buscador no pierde caracteres.
-- [ ] El detalle muestra "USD / COP", chips nuevos, gráfico en tarjeta y botón de 48 dp.
-- [ ] El fondo de todas las pantallas es `#F4FBF8`.
+- [x] Test: "peso", "PESO" y " peso " coinciden con "Peso colombiano"; "japones" coincide con "Yen japonés"; "cop" coincide por código.
+- [x] Test: una consulta en blanco coincide con cualquier moneda.
+- [x] Test lista: con `FAVORITES`, `rates` solo contiene favoritas, y quitar una la retira.
+- [x] Test lista: la búsqueda y el filtro se aplican a la vez.
+- [x] Test lista: `onRefresh` conserva el filtro y la búsqueda.
+- [x] Test lista: si un refresco falla con una búsqueda sin resultados, el error va a `refreshError` y `loadError` sigue en `null`.
+- [x] `RatesScreenTest`: tocar un chip, escribir en el buscador y tocar una estrella llaman a su callback con el valor correcto.
+- [x] `RatesScreenTest`: una lista vacía muestra el mensaje de búsqueda o el de favoritas según el caso.
+- [x] En el emulador, cambiar de filtro con la lista desplazada la lleva al principio.
+- [x] En el emulador, escribir rápido en el buscador no pierde caracteres.
+- [x] El detalle muestra "USD / COP", chips nuevos, gráfico en tarjeta y botón de 48 dp.
+- [x] El fondo de todas las pantallas es `#F4FBF8`.
 
 **PR 3**
 

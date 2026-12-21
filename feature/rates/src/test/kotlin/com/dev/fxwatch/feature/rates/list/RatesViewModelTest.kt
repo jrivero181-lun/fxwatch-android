@@ -6,6 +6,7 @@ import com.dev.fxwatch.core.domain.result.DomainError
 import com.dev.fxwatch.core.domain.result.DomainResult
 import com.dev.fxwatch.core.domain.usecase.GetCurrenciesUseCase
 import com.dev.fxwatch.core.domain.usecase.GetLatestRatesUseCase
+import com.dev.fxwatch.core.domain.usecase.MatchesCurrencyQueryUseCase
 import com.dev.fxwatch.core.domain.usecase.ObserveFavoritesUseCase
 import com.dev.fxwatch.core.domain.usecase.ToggleFavoriteUseCase
 import com.dev.fxwatch.core.testing.MainDispatcherRule
@@ -69,7 +70,8 @@ class RatesViewModelTest {
         getCurrencies = GetCurrenciesUseCase(rates) { Locale.US },
         getLatestRates = GetLatestRatesUseCase(rates),
         toggleFavorite = ToggleFavoriteUseCase(favorites),
-        observeFavorites = ObserveFavoritesUseCase(favorites)
+        observeFavorites = ObserveFavoritesUseCase(favorites),
+        matchesQuery = MatchesCurrencyQueryUseCase()
     )
 
     private fun TestScope.loadedViewModel() = viewModel().also { viewModel ->
@@ -297,5 +299,93 @@ class RatesViewModelTest {
         advanceUntilIdle()
         assertNull(viewModel.state.value.loadError)
         assertEquals(listOf("GBP", "JPY", "MXN"), viewModel.codes())
+    }
+
+    private fun useSpanishNames() {
+        fakeRates.currencies = listOf(
+            currency("GBP", "Libra esterlina"),
+            currency("JPY", "Yen japonés"),
+            currency("MXN", "Peso mexicano")
+        )
+    }
+
+    @Test
+    fun `the favorites filter shows only favorites and drops one when it is removed`() = runTest {
+        fakeFavorites.addFavorite("JPY")
+        fakeFavorites.addFavorite("MXN")
+        val viewModel = loadedViewModel()
+
+        viewModel.onFilterSelected(RatesFilter.FAVORITES)
+        advanceUntilIdle()
+        assertEquals(RatesFilter.FAVORITES, viewModel.state.value.filter)
+        assertEquals(listOf("JPY", "MXN"), viewModel.codes())
+
+        viewModel.onToggleFavorite("MXN")
+        advanceUntilIdle()
+        assertEquals(listOf("JPY"), viewModel.codes())
+    }
+
+    @Test
+    fun `the search matches codes and names and updates the query at once`() = runTest {
+        useSpanishNames()
+        val viewModel = loadedViewModel()
+
+        viewModel.onQueryChange("japones")
+        assertEquals("japones", viewModel.query.value)
+        advanceUntilIdle()
+        assertEquals(listOf("JPY"), viewModel.codes())
+
+        viewModel.onQueryChange("gbp")
+        advanceUntilIdle()
+        assertEquals(listOf("GBP"), viewModel.codes())
+    }
+
+    @Test
+    fun `the search and the filter apply together`() = runTest {
+        useSpanishNames()
+        fakeFavorites.addFavorite("GBP")
+        fakeFavorites.addFavorite("MXN")
+        val viewModel = loadedViewModel()
+
+        viewModel.onQueryChange("o")
+        advanceUntilIdle()
+        assertEquals(listOf("MXN", "JPY"), viewModel.codes())
+
+        viewModel.onFilterSelected(RatesFilter.FAVORITES)
+        advanceUntilIdle()
+        assertEquals(listOf("MXN"), viewModel.codes())
+    }
+
+    @Test
+    fun `refreshing and retrying keep the filter and the search`() = runTest {
+        useSpanishNames()
+        fakeFavorites.addFavorite("MXN")
+        val viewModel = loadedViewModel()
+        viewModel.onFilterSelected(RatesFilter.FAVORITES)
+        viewModel.onQueryChange("peso")
+
+        viewModel.onRefresh()
+        advanceUntilIdle()
+        viewModel.onRetry()
+        advanceUntilIdle()
+
+        assertEquals(RatesFilter.FAVORITES, viewModel.state.value.filter)
+        assertEquals("peso", viewModel.query.value)
+        assertEquals(listOf("MXN"), viewModel.codes())
+    }
+
+    @Test
+    fun `a failed refresh with no search results sets refreshError and keeps loadError null`() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.onQueryChange("zzz")
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.rates.isEmpty())
+
+        fakeRates.error = DomainError.Storage
+        viewModel.onRefresh()
+        advanceUntilIdle()
+
+        assertEquals(DomainError.Storage, viewModel.state.value.refreshError)
+        assertNull(viewModel.state.value.loadError)
     }
 }

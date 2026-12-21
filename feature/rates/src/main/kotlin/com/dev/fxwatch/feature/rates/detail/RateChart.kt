@@ -1,10 +1,12 @@
 package com.dev.fxwatch.feature.rates.detail
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,9 +37,15 @@ internal fun RateChart(points: List<RatePoint>, modifier: Modifier = Modifier) {
     val max = remember(points, locale) { points.maxOf { it.rate }.formatRate(locale) }
     val fractions = remember(points) { points.toFractions() }
     val description = stringResource(R.string.rate_chart_description, min, max)
-    val color = MaterialTheme.colorScheme.primary
+    val colors = MaterialTheme.colorScheme
+    val color = colors.primary
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        modifier = modifier
+            .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.medium)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         ChartLabel(stringResource(R.string.rate_chart_max, max))
         Canvas(
             modifier = Modifier

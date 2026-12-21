@@ -2,8 +2,10 @@ package com.dev.fxwatch.feature.rates.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -17,6 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dev.fxwatch.core.designsystem.component.ErrorState
@@ -70,7 +75,9 @@ fun RateDetailScreen(
 @Composable
 private fun HistoryContent(history: RateHistory, onConvert: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(
+            rememberScrollState()
+        ).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         history.latest?.let { LatestRate(it, history.quote) }
@@ -84,7 +91,7 @@ private fun HistoryContent(history: RateHistory, onConvert: () -> Unit) {
             PeriodChange(history)
             RateChart(points = history.points, modifier = Modifier.fillMaxWidth())
         }
-        Button(onClick = onConvert, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onConvert, modifier = Modifier.fillMaxWidth().height(48.dp)) {
             Text(stringResource(R.string.rate_detail_convert))
         }
     }
@@ -94,10 +101,25 @@ private fun HistoryContent(history: RateHistory, onConvert: () -> Unit) {
 private fun LatestRate(latest: RatePoint, quote: String) {
     val locale = LocalConfiguration.current.locales[0]
     val rate = remember(latest, locale) { latest.rate.formatRate(locale) }
-    Text(
-        text = stringResource(R.string.rate_detail_rate, rate, quote),
-        style = MaterialTheme.typography.headlineSmall
-    )
+    val description = stringResource(R.string.rate_detail_rate, rate, quote)
+    val colors = MaterialTheme.colorScheme
+
+    Column(modifier = Modifier.clearAndSetSemantics { contentDescription = description }) {
+        Text(
+            text = stringResource(R.string.rate_detail_base),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant
+        )
+        Row {
+            Text(text = rate, modifier = Modifier.alignByBaseline(), style = MaterialTheme.typography.displaySmall)
+            Text(
+                text = quote,
+                modifier = Modifier.alignByBaseline().padding(start = 8.dp),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = colors.primary
+            )
+        }
+    }
 }
 
 @Composable

@@ -10,9 +10,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 fun RatesRoute(onRateClick: (String) -> Unit, modifier: Modifier = Modifier) {
     val viewModel: RatesViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val query by viewModel.query.collectAsStateWithLifecycle()
 
     RatesScreen(
         state = state,
+        query = query,
+        onQueryChange = viewModel::onQueryChange,
+        onFilterSelected = viewModel::onFilterSelected,
         onRefresh = viewModel::onRefresh,
         onRetry = viewModel::onRetry,
         onToggleFavorite = viewModel::onToggleFavorite,
