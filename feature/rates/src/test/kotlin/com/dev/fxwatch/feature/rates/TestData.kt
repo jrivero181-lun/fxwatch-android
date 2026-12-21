@@ -17,17 +17,18 @@ import kotlinx.coroutines.delay
 
 internal val today: LocalDate = LocalDate.of(2026, 12, 15)
 
-internal fun currency(code: String = "USD", name: String = "$code name") =
-    Currency(code = code, name = name, symbol = null, type = CurrencyType.FIAT)
+// OTHER keeps the given name, so tests don't depend on the JDK currency names.
+internal fun currency(code: String = "COP", name: String = "$code name") =
+    Currency(code = code, name = name, symbol = null, type = CurrencyType.OTHER)
 
-internal fun rate(quote: String = "USD", value: String = "1.1") =
-    ExchangeRate(date = today, base = "EUR", quote = quote, rate = BigDecimal(value))
+internal fun rate(quote: String = "COP", value: String = "1.1") =
+    ExchangeRate(date = today, base = "USD", quote = quote, rate = BigDecimal(value))
 
 internal fun ratePoint(daysAgo: Long = 0, value: String = "1.1") =
     RatePoint(today.minusDays(daysAgo), BigDecimal(value))
 
-internal fun rateHistory(vararg points: RatePoint, quote: String = "USD") =
-    RateHistory(base = "EUR", quote = quote, points = points.toList())
+internal fun rateHistory(vararg points: RatePoint, quote: String = "COP") =
+    RateHistory(base = "USD", quote = quote, points = points.toList())
 
 /** Answers [latency] virtual milliseconds after each call. */
 internal class DelayedRatesRepository(private val fake: FakeRatesRepository) : RatesRepository by fake {

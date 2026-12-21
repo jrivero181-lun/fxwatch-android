@@ -37,18 +37,18 @@ class RateDetailViewModelTest {
     private val rates = DelayedRatesRepository(fake)
     private val clock = Clock.fixed(today.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC)
 
-    private fun viewModel() = RateDetailViewModel("USD", GetRateHistoryUseCase(rates, clock))
+    private fun viewModel() = RateDetailViewModel("COP", GetRateHistoryUseCase(rates, clock))
 
     @Test
-    fun `starts loading a month of EUR against the quote`() = runTest {
+    fun `starts loading a month of USD against the quote`() = runTest {
         viewModel().state.test {
-            assertEquals(RateDetailUiState(quote = "USD"), awaitItem())
+            assertEquals(RateDetailUiState(quote = "COP"), awaitItem())
             assertEquals(
-                RateDetailUiState(quote = "USD", isLoading = false, history = rateHistory(*monthPoints)),
+                RateDetailUiState(quote = "COP", isLoading = false, history = rateHistory(*monthPoints)),
                 awaitItem()
             )
         }
-        assertEquals(HistoryRequest("EUR", "USD", today.minusDays(30), today), fake.lastHistoryRequest)
+        assertEquals(HistoryRequest("USD", "COP", today.minusDays(30), today), fake.lastHistoryRequest)
     }
 
     @Test
@@ -60,11 +60,11 @@ class RateDetailViewModelTest {
             assertEquals(HistoryPeriod.MONTH, awaitItem().period)
 
             viewModel.onPeriodSelected(HistoryPeriod.YEAR)
-            val loading = RateDetailUiState(quote = "USD", period = HistoryPeriod.YEAR)
+            val loading = RateDetailUiState(quote = "COP", period = HistoryPeriod.YEAR)
             assertEquals(loading, awaitItem())
             assertEquals(loading.copy(isLoading = false, history = rateHistory(*yearPoints)), awaitItem())
         }
-        assertEquals(HistoryRequest("EUR", "USD", today.minusDays(365), today), fake.lastHistoryRequest)
+        assertEquals(HistoryRequest("USD", "COP", today.minusDays(365), today), fake.lastHistoryRequest)
     }
 
     @Test
@@ -118,7 +118,7 @@ class RateDetailViewModelTest {
         advanceUntilIdle()
         assertEquals(
             RateDetailUiState(
-                quote = "USD",
+                quote = "COP",
                 period = HistoryPeriod.WEEK,
                 isLoading = false,
                 loadError = DomainError.Server(503)

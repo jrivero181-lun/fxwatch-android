@@ -16,7 +16,7 @@ Rules for the `:feature:*` modules. Global rules are in the root `CLAUDE.md`.
 ## :feature:rates (MVVM + UDF, `com.dev.fxwatch.feature.rates`)
 
 - **One `StateFlow<UiState>` per screen, events as functions, no effects channel.** Warnings are state fields shown in `WarningBanner`, so they stay visible while the data is old.
-- **`list/`:** `RatesViewModel` combines the load with the favorites through `stateIn(WhileSubscribed(5_000))`. The base is always EUR. A new load is ignored while another one runs.
+- **`list/`:** `RatesViewModel` combines the load with the favorites through `stateIn(WhileSubscribed(5_000))`. The base is always USD. A new load is ignored while another one runs.
 - **A failed refresh keeps the list:** with rates loaded the error goes to `refreshError`; `loadError` is only for an empty screen. `refreshError` is only about the rates, not the currency names.
 - **Rates without a known currency are left out**, like in the converter: Room keeps the last rate of retired currencies.
 - **Favorites can fail to read.** The flow is caught and shows the rates without favorites. `catch` ends it, so retry and refresh observe it again. Until then a toggle only observes it again: the stars are not reliable, and toggling would flip a stored favorite the user can't see. `ToggleFavoriteUseCase` also reads first and can throw, so `onToggleFavorite` catches it. Toggles run one at a time (`Mutex`), because the use case reads and then writes.
@@ -28,8 +28,8 @@ Rules for the `:feature:*` modules. Global rules are in the root `CLAUDE.md`.
 - **Contract** in `ConverterContract.kt`. `ConverterIntent` (what the UI sends) is a subtype of `ConverterAction`, which also holds the load results (`LoadStarted`, `Loaded`, `LoadFailed`). The reducer has a single input, and the UI can't send internal actions.
 - **`ConverterReducer.reduce(state, action): ConverterUpdate(state, effects)`** is pure: no `kotlinx.coroutines`, no `androidx`. It calls `ConvertAmountUseCase`, which is pure too. Its tests are plain JUnit with the real use case (no `runTest`), and they were written before the reducer.
 - **`ConverterViewModel`** runs every action through the reducer, updates the state with `MutableStateFlow.update` and sends effects to a `Channel(BUFFERED)` exposed with `receiveAsFlow()`, which keeps them until the UI is `STARTED` again.
-- **One load serves every pair:** `init` and `Retry` fetch the currencies and the EUR rates in parallel (`async`); `ConvertAmountUseCase` handles cross rates. `Loaded` keeps only currencies with a rate, base included.
+- **One load serves every pair:** `init` and `Retry` fetch the currencies and the USD rates in parallel (`async`); `ConvertAmountUseCase` handles cross rates. `Loaded` keeps only currencies with a rate, base included.
 - **`amountInput` is the raw text**, so `10,` survives. Valid input: empty, or 1 to 12 integer digits, an optional `,` or `.` and up to 2 decimals. Invalid input is ignored, so there is no input error state.
 - **Effects:** `ShowRefreshError` (snackbar, shown once) and `HideKeyboard` (after selecting or swapping currencies). `ConverterRoute` collects them with `repeatOnLifecycle(STARTED)` and shows the snackbar in its own `launch`, so it doesn't block later effects.
-- **`initialTo`** (`@Assisted`, nullable) sets the target currency when the converter is opened from a rate detail; `null` keeps EUR→USD. `ConverterRoute` takes an optional `onBack` for the top bar arrow.
-- State is not saved across process death: the converter restarts empty with EUR→USD (or EUR→`initialTo`).
+- **`initialTo`** (`@Assisted`, nullable) sets the target currency when the converter is opened from a rate detail; `null` keeps USD→COP. `ConverterRoute` takes an optional `onBack` for the top bar arrow.
+- State is not saved across process death: the converter restarts empty with USD→COP (or USD→`initialTo`).

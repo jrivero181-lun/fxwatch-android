@@ -59,6 +59,6 @@ class RateDetailViewModel @AssistedInject constructor(
     }
 
     private companion object {
-        const val RATES_BASE = "EUR"
+        const val RATES_BASE = "USD"
     }
 }

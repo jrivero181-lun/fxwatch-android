@@ -9,27 +9,27 @@ import com.dev.fxwatch.feature.rates.list.RatesUiState
 import java.math.BigDecimal
 import java.time.LocalDate
 
-internal val previewRateItem = RateItem("USD", "US Dollar", BigDecimal("1.08423"), isFavorite = true)
+internal val previewRateItem = RateItem("EUR", "Euro", BigDecimal("0.92231"), isFavorite = true)
 
 internal val previewRatesState = RatesUiState(
     isLoading = false,
     refreshError = DomainError.Network,
     rates = listOf(
         previewRateItem,
-        RateItem("BTC", "Bitcoin", BigDecimal("0.000012346"), isFavorite = false),
-        RateItem("GBP", "British Pound", BigDecimal("0.85"), isFavorite = false)
+        RateItem("BTC", "Bitcoin", BigDecimal("0.000010532"), isFavorite = false),
+        RateItem("GBP", "Libra esterlina", BigDecimal("0.7891"), isFavorite = false)
     )
 )
 
-private val previewValues = listOf("1.0712", "1.0698", "1.0755", "1.0731", "1.0802", "1.08423")
+private val previewValues = listOf("3950.2", "3934.75", "3961.1", "3925.4", "3918.05", "3912.5")
 
 internal val previewPoints = previewValues.mapIndexed { index, rate ->
     RatePoint(LocalDate.of(2026, 11, 20).plusDays(index * 5L), BigDecimal(rate))
 }
 
 internal val previewDetailState = RateDetailUiState(
-    quote = "USD",
+    quote = "COP",
     isLoading = false,
     refreshError = DomainError.Network,
-    history = RateHistory(base = "EUR", quote = "USD", points = previewPoints)
+    history = RateHistory(base = "USD", quote = "COP", points = previewPoints)
 )

@@ -16,6 +16,7 @@ import com.dev.fxwatch.feature.rates.currency
 import com.dev.fxwatch.feature.rates.rate
 import java.io.IOException
 import java.math.BigDecimal
+import java.util.Locale
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -57,15 +58,15 @@ class RatesViewModelTest {
     }
 
     private val fakeRates = FakeRatesRepository().apply {
-        currencies = listOf(currency("EUR"), currency("GBP"), currency("JPY"), currency("USD"))
-        latestRates = mapOf("EUR" to listOf(rate("GBP", "0.85"), rate("JPY", "160"), rate("USD", "1.1")))
+        currencies = listOf(currency("USD"), currency("GBP"), currency("JPY"), currency("MXN"))
+        latestRates = mapOf("USD" to listOf(rate("GBP", "0.85"), rate("JPY", "160"), rate("MXN", "1.1")))
     }
     private val rates = DelayedRatesRepository(fakeRates)
     private val fakeFavorites = FakeFavoritesRepository()
     private val favorites = UnreadableFavoritesRepository(fakeFavorites)
 
     private fun viewModel() = RatesViewModel(
-        getCurrencies = GetCurrenciesUseCase(rates),
+        getCurrencies = GetCurrenciesUseCase(rates) { Locale.US },
         getLatestRates = GetLatestRatesUseCase(rates),
         toggleFavorite = ToggleFavoriteUseCase(favorites),
         observeFavorites = ObserveFavoritesUseCase(favorites)
@@ -88,36 +89,36 @@ class RatesViewModelTest {
             val loaded = awaitItem()
             assertFalse(loaded.isLoading)
             assertEquals(RateItem("GBP", "GBP name", BigDecimal("0.85"), isFavorite = false), loaded.rates.first())
-            assertEquals(listOf("GBP", "JPY", "USD"), loaded.rates.map { it.code })
+            assertEquals(listOf("GBP", "JPY", "MXN"), loaded.rates.map { it.code })
         }
     }
 
     @Test
     fun `a rate without a known currency is left out`() = runTest {
-        fakeRates.currencies = listOf(currency("GBP"), currency("USD"))
+        fakeRates.currencies = listOf(currency("GBP"), currency("MXN"))
 
-        assertEquals(listOf("GBP", "USD"), loadedViewModel().codes())
+        assertEquals(listOf("GBP", "MXN"), loadedViewModel().codes())
     }
 
     @Test
     fun `favorites go first`() = runTest {
-        fakeFavorites.addFavorite("USD")
+        fakeFavorites.addFavorite("MXN")
 
-        assertEquals(listOf("USD", "GBP", "JPY"), loadedViewModel().codes())
+        assertEquals(listOf("MXN", "GBP", "JPY"), loadedViewModel().codes())
     }
 
     @Test
     fun `toggling a favorite moves it to the top and back`() = runTest {
         val viewModel = loadedViewModel()
 
-        viewModel.onToggleFavorite("USD")
+        viewModel.onToggleFavorite("MXN")
         advanceUntilIdle()
-        assertEquals(listOf("USD", "GBP", "JPY"), viewModel.codes())
-        assertEquals(listOf("USD"), viewModel.favoriteCodes())
+        assertEquals(listOf("MXN", "GBP", "JPY"), viewModel.codes())
+        assertEquals(listOf("MXN"), viewModel.favoriteCodes())
 
-        viewModel.onToggleFavorite("USD")
+        viewModel.onToggleFavorite("MXN")
         advanceUntilIdle()
-        assertEquals(listOf("GBP", "JPY", "USD"), viewModel.codes())
+        assertEquals(listOf("GBP", "JPY", "MXN"), viewModel.codes())
         assertEquals(emptyList<String>(), viewModel.favoriteCodes())
     }
 
@@ -126,8 +127,8 @@ class RatesViewModelTest {
         val viewModel = loadedViewModel()
 
         favorites.writeLatency = 100
-        viewModel.onToggleFavorite("USD")
-        viewModel.onToggleFavorite("USD")
+        viewModel.onToggleFavorite("MXN")
+        viewModel.onToggleFavorite("MXN")
         advanceUntilIdle()
 
         assertEquals(emptyList<String>(), viewModel.favoriteCodes())
@@ -137,7 +138,7 @@ class RatesViewModelTest {
     fun `refreshing clears the error of a failed toggle`() = runTest {
         val viewModel = loadedViewModel()
         fakeFavorites.error = DomainError.Storage
-        viewModel.onToggleFavorite("USD")
+        viewModel.onToggleFavorite("MXN")
         advanceUntilIdle()
         assertEquals(DomainError.Storage, viewModel.state.value.favoriteError)
 
@@ -153,15 +154,15 @@ class RatesViewModelTest {
         val before = viewModel.state.value
 
         fakeFavorites.error = DomainError.Storage
-        viewModel.onToggleFavorite("USD")
+        viewModel.onToggleFavorite("MXN")
         advanceUntilIdle()
         assertEquals(before.copy(favoriteError = DomainError.Storage), viewModel.state.value)
 
         fakeFavorites.error = null
-        viewModel.onToggleFavorite("USD")
+        viewModel.onToggleFavorite("MXN")
         advanceUntilIdle()
         assertNull(viewModel.state.value.favoriteError)
-        assertEquals(listOf("USD"), viewModel.favoriteCodes())
+        assertEquals(listOf("MXN"), viewModel.favoriteCodes())
     }
 
     @Test
@@ -171,7 +172,7 @@ class RatesViewModelTest {
         val state = loadedViewModel().state.value
 
         assertEquals(DomainError.Storage, state.favoriteError)
-        assertEquals(listOf("GBP", "JPY", "USD"), state.rates.map { it.code })
+        assertEquals(listOf("GBP", "JPY", "MXN"), state.rates.map { it.code })
     }
 
     @Test
@@ -179,7 +180,7 @@ class RatesViewModelTest {
         val viewModel = loadedViewModel()
 
         favorites.readFails = true
-        viewModel.onToggleFavorite("USD")
+        viewModel.onToggleFavorite("MXN")
         advanceUntilIdle()
 
         assertEquals(DomainError.Storage, viewModel.state.value.favoriteError)
@@ -187,7 +188,7 @@ class RatesViewModelTest {
 
     @Test
     fun `refreshing observes the favorites again after a failed read`() = runTest {
-        fakeFavorites.addFavorite("USD")
+        fakeFavorites.addFavorite("MXN")
         favorites.readFails = true
         val viewModel = loadedViewModel()
 
@@ -196,21 +197,21 @@ class RatesViewModelTest {
         advanceUntilIdle()
 
         assertNull(viewModel.state.value.favoriteError)
-        assertEquals(listOf("USD"), viewModel.favoriteCodes())
+        assertEquals(listOf("MXN"), viewModel.favoriteCodes())
     }
 
     @Test
     fun `toggling after a failed read only observes the favorites again`() = runTest {
-        fakeFavorites.addFavorite("USD")
+        fakeFavorites.addFavorite("MXN")
         favorites.readFails = true
         val viewModel = loadedViewModel()
 
         favorites.readFails = false
-        viewModel.onToggleFavorite("USD")
+        viewModel.onToggleFavorite("MXN")
         advanceUntilIdle()
 
         assertNull(viewModel.state.value.favoriteError)
-        assertEquals(listOf("USD"), viewModel.favoriteCodes())
+        assertEquals(listOf("MXN"), viewModel.favoriteCodes())
     }
 
     @Test
@@ -219,7 +220,7 @@ class RatesViewModelTest {
         val before = viewModel.state.value
 
         rates.latency = 100
-        fakeRates.latestRates = mapOf("EUR" to listOf(rate("USD", "1.2")))
+        fakeRates.latestRates = mapOf("USD" to listOf(rate("MXN", "1.2")))
         viewModel.onRefresh()
         runCurrent()
         assertEquals(before.copy(isRefreshing = true), viewModel.state.value)
@@ -249,7 +250,7 @@ class RatesViewModelTest {
         fakeRates.refreshError = DomainError.Network
         val viewModel = loadedViewModel()
         assertEquals(DomainError.Network, viewModel.state.value.refreshError)
-        assertEquals(listOf("GBP", "JPY", "USD"), viewModel.codes())
+        assertEquals(listOf("GBP", "JPY", "MXN"), viewModel.codes())
 
         fakeRates.refreshError = null
         viewModel.onRefresh()
@@ -265,7 +266,7 @@ class RatesViewModelTest {
         val state = loadedViewModel().state.value
 
         assertNull(state.refreshError)
-        assertEquals(listOf("GBP", "JPY", "USD"), state.rates.map { it.code })
+        assertEquals(listOf("GBP", "JPY", "MXN"), state.rates.map { it.code })
     }
 
     @Test
@@ -295,6 +296,6 @@ class RatesViewModelTest {
 
         advanceUntilIdle()
         assertNull(viewModel.state.value.loadError)
-        assertEquals(listOf("GBP", "JPY", "USD"), viewModel.codes())
+        assertEquals(listOf("GBP", "JPY", "MXN"), viewModel.codes())
     }
 }

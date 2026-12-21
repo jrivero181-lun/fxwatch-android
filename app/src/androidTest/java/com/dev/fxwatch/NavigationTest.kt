@@ -50,6 +50,12 @@ class NavigationTest {
     }
 
     @Test
+    fun theListShowsEurAndLeavesOutTheUsdBase() {
+        composeRule.onNodeWithText("EUR").assertExists()
+        composeRule.onNodeWithText("USD").assertDoesNotExist()
+    }
+
+    @Test
     fun aRateOpensItsDetailWithoutBottomBarAndBackReturnsToTheList() {
         openDetail("GBP")
         composeRule.onNodeWithText(ratesTab).assertDoesNotExist()
