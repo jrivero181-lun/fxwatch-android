@@ -1,6 +1,6 @@
 # SPEC 05 — Pantallas de tasas y navegación
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 03, SPEC 04
 > **Date:** 2026-12-17
 > **Objective:** Implementar `:feature:rates` con MVVM + UDF (lista y detalle con histórico) y conectar las features en `:app` con navegación type-safe.

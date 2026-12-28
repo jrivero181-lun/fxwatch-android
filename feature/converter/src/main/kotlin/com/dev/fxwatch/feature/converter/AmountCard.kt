@@ -36,9 +36,11 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,8 +60,20 @@ internal fun SendAmountCard(
     val focusManager = LocalFocusManager.current
     val label = stringResource(R.string.converter_send_label)
     var focused by remember { mutableStateOf(false) }
+    // True until the field reacts to the tap that focused it, whose cursor belongs to the formatted text
+    var justFocused by remember { mutableStateOf(false) }
+    var selection by remember { mutableStateOf(TextRange.Zero) }
+    val formatted = remember(amountInput, locale) { amountInput.formatAmountInput(locale) }
+    val placeholder = remember(locale) { BigDecimal.ZERO.formatAmount(locale) }
     // The raw text while typing, so the cursor never jumps; formatted otherwise
-    val text = if (focused) amountInput else remember(amountInput, locale) { amountInput.formatAmountInput(locale) }
+    val value = if (focused) {
+        TextFieldValue(
+            amountInput,
+            selection
+        )
+    } else {
+        TextFieldValue(formatted, TextRange(formatted.length))
+    }
     val style = MaterialTheme.typography.displaySmall
 
     AmountCard(
@@ -69,11 +83,23 @@ internal fun SendAmountCard(
         modifier = modifier.border(1.dp, colors.outlineVariant, MaterialTheme.shapes.medium)
     ) {
         BasicTextField(
-            value = text,
-            onValueChange = onAmountChange,
+            value = value,
+            onValueChange = { new ->
+                val wasJustFocused = justFocused
+                justFocused = false
+                if (wasJustFocused && new.text == formatted && new.text != amountInput) return@BasicTextField
+                selection = new.selection
+                if (new.text != amountInput) onAmountChange(new.text)
+            },
             modifier = Modifier
                 .fillMaxWidth()
-                .onFocusChanged { focused = it.isFocused }
+                .onFocusChanged {
+                    if (it.isFocused && !focused) {
+                        selection = TextRange(amountInput.length)
+                        justFocused = true
+                    }
+                    focused = it.isFocused
+                }
                 .semantics { contentDescription = label },
             textStyle = style.copy(color = colors.onSurface),
             singleLine = true,
@@ -82,9 +108,9 @@ internal fun SendAmountCard(
             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
             decorationBox = { innerTextField ->
                 Box {
-                    if (text.isEmpty()) {
+                    if (value.text.isEmpty()) {
                         Text(
-                            text = BigDecimal.ZERO.formatAmount(locale),
+                            text = placeholder,
                             style = style,
                             color = colors.onSurfaceVariant
                         )
@@ -102,6 +128,10 @@ internal fun ReceiveAmountCard(state: ConverterState, onCurrencyClick: () -> Uni
     val locale = LocalConfiguration.current.locales[0]
     val error = state.conversionError
     val rate = state.rate
+    val rateText = remember(rate, locale) { rate?.formatRate(locale) }
+    val result = state.result
+    // Without a result or an error the amount is empty, so zero shows as a placeholder
+    val resultText = remember(result, locale) { (result ?: BigDecimal.ZERO).formatAmount(locale) }
 
     AmountCard(
         label = stringResource(R.string.converter_receive_label),
@@ -109,9 +139,9 @@ internal fun ReceiveAmountCard(state: ConverterState, onCurrencyClick: () -> Uni
         onCurrencyClick = onCurrencyClick,
         modifier = modifier.background(colors.surfaceContainer, MaterialTheme.shapes.medium),
         footer = {
-            if (error == null && rate != null) {
+            if (error == null && rateText != null) {
                 Text(
-                    text = stringResource(R.string.converter_rate_line, state.from, rate.formatRate(locale), state.to),
+                    text = stringResource(R.string.converter_rate_line, state.from, rateText, state.to),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant
                 )
@@ -126,8 +156,10 @@ internal fun ReceiveAmountCard(state: ConverterState, onCurrencyClick: () -> Uni
             )
         } else {
             BasicText(
-                text = (state.result ?: BigDecimal.ZERO).formatAmount(locale),
-                style = MaterialTheme.typography.displaySmall.copy(color = colors.onSurface),
+                text = resultText,
+                style = MaterialTheme.typography.displaySmall.copy(
+                    color = if (result == null) colors.onSurfaceVariant else colors.onSurface
+                ),
                 maxLines = 1,
                 autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = 34.sp)
             )

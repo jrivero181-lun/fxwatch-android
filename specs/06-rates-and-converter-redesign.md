@@ -1,6 +1,6 @@
 # SPEC 06 — Rediseño de tasas y conversor
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 03, SPEC 04, SPEC 05
 > **Date:** 2026-12-18
 > **Objective:** Adaptar las pantallas de tasas, detalle y conversor al nuevo diseño, con base USD, búsqueda de monedas y filtro de favoritas.
@@ -300,10 +300,10 @@ Cada PR parte de `master` con el anterior ya fusionado.
 
 **Comunes a los tres PRs**
 
-- [ ] `./gradlew ktlintCheck detekt testDebugUnitTest` termina con éxito.
-- [ ] `./gradlew lintDebug assembleDebug assembleRelease` termina con éxito.
-- [ ] `./gradlew connectedDebugAndroidTest` pasa en un emulador.
-- [ ] Cada PR tiene 30 archivos o menos y sigue la plantilla.
+- [x] `./gradlew ktlintCheck detekt testDebugUnitTest` termina con éxito.
+- [x] `./gradlew lintDebug assembleDebug assembleRelease` termina con éxito.
+- [x] `./gradlew connectedDebugAndroidTest` pasa en un emulador.
+- [x] Cada PR tiene 30 archivos o menos y sigue la plantilla.
 
 **PR 1**
 

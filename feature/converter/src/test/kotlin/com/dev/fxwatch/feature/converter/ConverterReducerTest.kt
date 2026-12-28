@@ -172,13 +172,22 @@ class ConverterReducerTest {
     }
 
     @Test
-    fun `AmountChanged without rates leaves no result`() {
-        val update = reducer.reduce(ConverterState(), AmountChanged("10"))
+    fun `Loaded without rates leaves no result and sets RateUnavailable`() {
+        val update = reducer.reduce(ConverterState(amountInput = "10"), Loaded(currencies, emptyList(), null))
 
-        assertEquals("10", update.state.amountInput)
         assertNull(update.state.result)
         assertNull(update.state.rate)
-        assertNull(update.state.conversionError)
+        assertEquals(DomainError.RateUnavailable("USD"), update.state.conversionError)
+    }
+
+    @Test
+    fun `AmountChanged with empty text keeps RateUnavailable for a currency without a rate`() {
+        val state = reducer.reduce(loadedState(amountInput = "10"), SelectTo("JPY")).state
+
+        val update = reducer.reduce(state, AmountChanged(""))
+
+        assertNull(update.state.result)
+        assertEquals(DomainError.RateUnavailable("JPY"), update.state.conversionError)
     }
 
     @Test

@@ -58,10 +58,11 @@ class ConverterReducer @Inject constructor(private val convertAmount: ConvertAmo
     }
 
     private fun ConverterState.recalculated(): ConverterState {
-        if (amountInput.isEmpty() || rates.isEmpty()) return copy(result = null, conversionError = null)
-        val amount = BigDecimal(amountInput.replace(',', '.'))
+        // An empty amount still converts zero, so a pair without a rate shows its error
+        val amount = if (amountInput.isEmpty()) BigDecimal.ZERO else BigDecimal(amountInput.replace(',', '.'))
         return when (val converted = convertAmount(amount, from, to, rates)) {
-            is DomainResult.Success -> copy(result = converted.data, conversionError = null)
+            is DomainResult.Success ->
+                copy(result = converted.data.takeIf { amountInput.isNotEmpty() }, conversionError = null)
             is DomainResult.Failure -> copy(result = null, conversionError = converted.error as? DomainError.Validation)
         }
     }
