@@ -1,11 +1,14 @@
 package com.dev.fxwatch
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import com.dev.fxwatch.feature.converter.R as ConverterR
 import com.dev.fxwatch.feature.rates.R as RatesR
@@ -28,8 +31,11 @@ class NavigationTest {
     private val ratesTitle get() = text(RatesR.string.rates_title)
     private val ratesTab get() = text(R.string.nav_rates)
     private val converterTab get() = text(R.string.nav_converter)
-    private val amountLabel get() = text(ConverterR.string.converter_amount_label)
+    private val sendLabel get() = text(ConverterR.string.converter_send_label)
     private val back = "Volver"
+
+    // "Convertir" is both the converter tab and its title, so tabs are found as selectable nodes
+    private fun tab(label: String) = composeRule.onNode(hasText(label) and isSelectable())
 
     private fun detailTitle(quote: String) = text(RatesR.string.rate_detail_title, quote)
 
@@ -42,10 +48,10 @@ class NavigationTest {
     fun opensOnRatesAndTheBottomBarSwitchesToConverterAndBack() {
         composeRule.onNodeWithText(ratesTitle).assertExists()
 
-        composeRule.onNodeWithText(converterTab).performClick()
-        composeRule.onNodeWithText(amountLabel).assertExists()
+        tab(converterTab).performClick()
+        composeRule.onNodeWithText(sendLabel).assertExists()
 
-        composeRule.onNodeWithText(ratesTab).performClick()
+        tab(ratesTab).performClick()
         composeRule.onNodeWithText(ratesTitle).assertExists()
     }
 
@@ -58,7 +64,7 @@ class NavigationTest {
     @Test
     fun aRateOpensItsDetailWithoutBottomBarAndBackReturnsToTheList() {
         openDetail("GBP")
-        composeRule.onNodeWithText(ratesTab).assertDoesNotExist()
+        tab(ratesTab).assertDoesNotExist()
 
         composeRule.onNodeWithContentDescription(back).performClick()
 
@@ -83,8 +89,9 @@ class NavigationTest {
 
         composeRule.onNodeWithText(text(RatesR.string.rate_detail_convert)).performClick()
 
-        val to = text(ConverterR.string.converter_currency_option, "GBP", "GBP name")
-        composeRule.onNodeWithText(to).assertExists()
+        val receiveLabel = text(ConverterR.string.converter_receive_label)
+        val to = text(ConverterR.string.converter_currency_button, receiveLabel, "GBP")
+        composeRule.onNodeWithContentDescription(to).assertExists()
 
         composeRule.onNodeWithContentDescription(back).performClick()
         composeRule.onNodeWithText(detailTitle("GBP")).assertExists()
@@ -92,12 +99,13 @@ class NavigationTest {
 
     @Test
     fun theConverterTabKeepsItsAmountAfterVisitingRates() {
-        composeRule.onNodeWithText(converterTab).performClick()
-        composeRule.onNodeWithText(amountLabel).performTextInput("25")
+        tab(converterTab).performClick()
+        composeRule.onNodeWithContentDescription(sendLabel).performTextReplacement("25")
 
-        composeRule.onNodeWithText(ratesTab).performClick()
-        composeRule.onNodeWithText(converterTab).performClick()
+        tab(ratesTab).performClick()
+        tab(converterTab).performClick()
 
-        composeRule.onNodeWithText("25").assertExists()
+        // Without focus the amount is formatted with the device separators
+        composeRule.onNodeWithContentDescription(sendLabel).assert(hasText("25", substring = true))
     }
 }
