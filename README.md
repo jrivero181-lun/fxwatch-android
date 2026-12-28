@@ -4,7 +4,13 @@
 
 An Android app for tracking exchange rates and converting currencies, built with Kotlin, Jetpack Compose and a modular Clean Architecture.
 
-> **Status: in development.** The rates list with history (MVVM + UDF), the currency converter (MVI) and the navigation between them are in place, on top of an offline-first data layer.
+> **Status: in development.** The rates list with search, favorites filter and history (MVVM + UDF), the currency converter (MVI) and the navigation between them are in place, on top of an offline-first data layer, with the design layouts and a USD base.
+
+## Screenshots
+
+| Rates and favorites | Rate history | Converter |
+|---|---|---|
+| <img src="docs/screenshots/rates.webp" width="260" alt="Rates list with search, filters and favorites"> | <img src="docs/screenshots/rate-detail.webp" width="260" alt="USD to COP history with periods and chart"> | <img src="docs/screenshots/converter.webp" width="260" alt="Converter from 100 USD to COP with quick amounts"> |
 
 ## Roadmap
 
@@ -17,6 +23,7 @@ An Android app for tracking exchange rates and converting currencies, built with
 - [x] Design system (theme, Inter typography, shared components)
 - [x] Converter screen (MVI)
 - [x] Rates screen (MVVM + UDF), rate history and navigation
+- [x] Redesign of rates and converter: USD base, localized currency names, currency search and favorites filter in the rates list, quick amounts and a currency sheet in the converter, and the screen layouts of the design
 
 ### Next
 
@@ -24,17 +31,14 @@ Planned for future specs, not scheduled yet:
 
 - [ ] Fix the known bugs before the new features: converter precision with very large amounts, and favorites read errors mapped in `RatesViewModel` instead of the data layer
 - [ ] Pagination of the rates list in pages of 15 to 20 items: through the API if it supports it, locally otherwise. Check first whether it pays off: the list has about 170 currencies and `LazyColumn` only composes the visible rows
-- [ ] Currency search component for the rates list
-- [ ] The same search in the converter currency dropdowns, shared through a domain use case (code and name, ignoring case and accents, debounced)
+- [ ] The rates search (`MatchesCurrencyQueryUseCase`) in the converter currency sheet
 - [ ] Favorites screen, opened from an icon in the rates top bar
 - [ ] Smoother loading and search: cached data first, skeletons instead of a spinner
 - [ ] Baseline Profile for startup and list scrolling
-- [ ] Last update date of the rates in the list
+- [ ] Daily change and last update date of the rates in the list
 - [ ] Inline texts of `:core:designsystem` ("Volver", "Reintentar") moved to string resources
-- [ ] Screen layouts updated to the upcoming designs
 - [ ] Also left out of spec 05:
   - Selectable base currency
-  - Daily change in the rates list
   - Toggling favorites from the rate detail
   - Chart gestures, axes and markers
   - Dark theme and dynamic color
@@ -121,7 +125,7 @@ adb shell am start -n com.dev.fxwatch/.MainActivity
 
 No API key is needed: the [Frankfurter API](https://frankfurter.dev) is public. The first launch needs a connection; after that, the app shows the saved rates offline.
 
-The app opens on the rates list. The bottom bar switches between the rates and the converter, and a rate opens its history with a button to convert to that currency.
+The app opens on the rates list ("Inicio"). The bottom bar switches between the rates and the converter ("Convertir"), and a rate opens its history with a button to convert to that currency.
 
 ### Tests
 

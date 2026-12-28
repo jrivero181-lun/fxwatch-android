@@ -9,6 +9,7 @@ import com.dev.fxwatch.feature.converter.ConverterAction.Loaded
 import com.dev.fxwatch.feature.converter.ConverterIntent.AmountChanged
 import com.dev.fxwatch.feature.converter.ConverterIntent.Retry
 import com.dev.fxwatch.feature.converter.ConverterIntent.SelectFrom
+import com.dev.fxwatch.feature.converter.ConverterIntent.SelectQuickAmount
 import com.dev.fxwatch.feature.converter.ConverterIntent.SelectTo
 import com.dev.fxwatch.feature.converter.ConverterIntent.SwapCurrencies
 import java.math.BigDecimal
@@ -29,6 +30,10 @@ class ConverterReducer @Inject constructor(private val convertAmount: ConvertAmo
         is SelectFrom -> hidingKeyboard(state.copy(from = action.code))
         is SelectTo -> hidingKeyboard(state.copy(to = action.code))
         SwapCurrencies -> hidingKeyboard(state.copy(from = state.to, to = state.from))
+        is SelectQuickAmount -> ConverterUpdate(
+            state.copy(amountInput = action.amount.toString()).recalculated(),
+            listOf(ConverterEffect.HideKeyboard)
+        )
         Retry -> ConverterUpdate(state)
     }
 
@@ -41,11 +46,16 @@ class ConverterReducer @Inject constructor(private val convertAmount: ConvertAmo
             currencies = action.currencies.filter { it.code in codesWithRate }
         )
         val effects = listOfNotNull(action.refreshError?.let(ConverterEffect::ShowRefreshError))
-        return ConverterUpdate(loaded.recalculated(), effects)
+        return ConverterUpdate(loaded.withRate().recalculated(), effects)
     }
 
     private fun hidingKeyboard(state: ConverterState) =
-        ConverterUpdate(state.recalculated(), listOf(ConverterEffect.HideKeyboard))
+        ConverterUpdate(state.withRate().recalculated(), listOf(ConverterEffect.HideKeyboard))
+
+    private fun ConverterState.withRate(): ConverterState {
+        if (rates.isEmpty()) return copy(rate = null)
+        return copy(rate = (convertAmount(BigDecimal.ONE, from, to, rates) as? DomainResult.Success)?.data)
+    }
 
     private fun ConverterState.recalculated(): ConverterState {
         if (amountInput.isEmpty() || rates.isEmpty()) return copy(result = null, conversionError = null)

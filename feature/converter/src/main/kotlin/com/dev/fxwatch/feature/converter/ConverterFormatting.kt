@@ -3,13 +3,31 @@ package com.dev.fxwatch.feature.converter
 import android.content.res.Resources
 import com.dev.fxwatch.core.domain.result.DomainError
 import java.math.BigDecimal
+import java.math.MathContext
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
 
-internal fun BigDecimal.formatAmount(locale: Locale): String = NumberFormat.getNumberInstance(locale).apply {
-    minimumFractionDigits = 2
-    maximumFractionDigits = 2
+// Same rule as the rates list: features can't share code
+private val RATE_PRECISION = MathContext(4, RoundingMode.HALF_EVEN)
+
+internal fun BigDecimal.formatAmount(locale: Locale): String = format(locale, decimals = 2)
+
+// The raw `amountInput` as shown without focus; empty stays empty for the placeholder
+internal fun String.formatAmountInput(locale: Locale): String =
+    if (isEmpty()) "" else BigDecimal(replace(',', '.')).formatAmount(locale)
+
+internal fun BigDecimal.formatRate(locale: Locale): String {
+    val significant = round(RATE_PRECISION).stripTrailingZeros()
+    val decimals = significant.scale() - significant.precision() + RATE_PRECISION.precision
+    return format(locale, decimals.coerceAtLeast(RATE_PRECISION.precision))
+}
+
+internal fun Int.formatQuickAmount(locale: Locale): String = NumberFormat.getIntegerInstance(locale).format(this)
+
+private fun BigDecimal.format(locale: Locale, decimals: Int): String = NumberFormat.getNumberInstance(locale).apply {
+    minimumFractionDigits = decimals
+    maximumFractionDigits = decimals
     roundingMode = RoundingMode.HALF_EVEN
 }.format(this)
 

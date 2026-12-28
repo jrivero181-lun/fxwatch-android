@@ -54,4 +54,5 @@ Models mirror the API objects but are not DTOs; parsing belongs to the data laye
 - Components (`component/`) are stateless and don't validate: features own the logic. Each one has a `@Preview` wrapped in `FxWatchTheme`. Add a component only when a feature uses it. Components that need domain models stay in their feature (`RateRow`).
 - `FxWatchTopBar` shows the back arrow only when `onBack` isn't `null`. Its title is `headlineSmall`, and 4 dp of extra start padding on top of `TopAppBar`'s 16 dp give the design's 20 dp margin.
 - `FxWatchFilterChip` is the only chip style (rates filters, detail periods, converter quick amounts): 8 dp radius, `secondaryContainer` when selected, transparent with an `outline` border otherwise, no check icon. Callers set a height other than the default 32 dp.
+- There is no shared text field: the converter amount is a `BasicTextField` in its `AmountCard`, and the rates search has its own `CurrencySearchField`. Each has a single consumer.
 - The module has no `strings.xml`, so the `ErrorState` retry label ("Reintentar") and the `FxWatchTopBar` back description ("Volver") are inline.

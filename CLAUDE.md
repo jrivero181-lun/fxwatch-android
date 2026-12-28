@@ -9,11 +9,9 @@ Guidance for Claude Code in this repository. Layer details live in nested files,
 
 ## Project state
 
-Done: domain and fakes, Hilt (spec 01), offline-first rates repository (spec 02), favorites (spec 03), design system and MVI converter (spec 04), `:feature:rates` and navigation in `:app` (spec 05).
+Done: domain and fakes, Hilt (spec 01), offline-first rates repository (spec 02), favorites (spec 03), design system and MVI converter (spec 04), `:feature:rates` and navigation in `:app` (spec 05), and the redesign of rates and converter with USD base, localized names, search and favorites filter (spec 06).
 
-In progress: spec 06, the redesign of rates and converter, in three PRs. PR 1 (USD base and localized currency names) is done; PR 2 (rates list and detail) and PR 3 (converter and bottom bar) are next.
-
-Next, for future specs (full list under "Next" in `README.md`): first the known bugs (converter precision, favorites errors mapped in `RatesViewModel`), then rates pagination (15 to 20 items, through the API or locally, if it pays off), currency search shared through a domain use case for the rates list and the converter dropdowns, a favorites screen opened from the rates top bar, smoother loading and search, a Baseline Profile, the last update date in the list, design system texts as resources, and layouts updated to the upcoming designs. The items left out of spec 05 are listed there too.
+Next, for future specs (full list under "Next" in `README.md`): first the known bugs (converter precision, favorites errors mapped in `RatesViewModel`), then rates pagination (15 to 20 items, through the API or locally, if it pays off), the rates search (`MatchesCurrencyQueryUseCase`) in the converter currency sheet, a favorites screen opened from the rates top bar, smoother loading and search, a Baseline Profile, the daily change and the last update date in the list, and design system texts as resources. The items left out of spec 05 are listed there too.
 
 ## Modules
 

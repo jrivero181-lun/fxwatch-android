@@ -84,6 +84,30 @@ class ConverterViewModelTest {
     }
 
     @Test
+    fun `once loaded, 100 USD are converted to COP with the rate shown`() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertEquals("100", state.amountInput)
+        assertEquals(0, BigDecimal("391250").compareTo(state.result))
+        assertEquals(0, BigDecimal("3912.5").compareTo(state.rate))
+    }
+
+    @Test
+    fun `SelectQuickAmount emits HideKeyboard`() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.effects.test {
+            viewModel.onIntent(ConverterIntent.SelectQuickAmount(500))
+
+            assertEquals(ConverterEffect.HideKeyboard, awaitItem())
+        }
+        assertEquals(500, viewModel.state.value.selectedQuickAmount)
+    }
+
+    @Test
     fun `a refresh error emits a single ShowRefreshError`() = runTest {
         repository.refreshError = DomainError.Network
         val viewModel = viewModel()
