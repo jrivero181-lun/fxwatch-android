@@ -11,6 +11,7 @@ sealed interface ConverterIntent : ConverterAction {
     data class SelectFrom(val code: String) : ConverterIntent
     data class SelectTo(val code: String) : ConverterIntent
     data object SwapCurrencies : ConverterIntent
+    data class SelectQuickAmount(val amount: Int) : ConverterIntent
     data object Retry : ConverterIntent
 }
 
@@ -32,10 +33,22 @@ data class ConverterState(
     val rates: List<ExchangeRate> = emptyList(),
     val from: String = "USD",
     val to: String = "COP",
-    val amountInput: String = "",
+    val amountInput: String = "100",
     val result: BigDecimal? = null,
+    // What one unit of `from` is worth in `to`
+    val rate: BigDecimal? = null,
     val conversionError: DomainError.Validation? = null
-)
+) {
+    val selectedQuickAmount: Int?
+        get() {
+            val amount = amountInput.replace(',', '.').toBigDecimalOrNull() ?: return null
+            return QuickAmounts.firstOrNull { BigDecimal(it).compareTo(amount) == 0 }
+        }
+
+    companion object {
+        val QuickAmounts = listOf(50, 100, 500, 1000)
+    }
+}
 
 sealed interface ConverterEffect {
     data class ShowRefreshError(val error: DomainError.Data) : ConverterEffect
