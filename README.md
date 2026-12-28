@@ -6,6 +6,12 @@ An Android app for tracking exchange rates and converting currencies, built with
 
 > **Status: in development.** The rates list with search, favorites filter and history (MVVM + UDF), the currency converter (MVI) and the navigation between them are in place, on top of an offline-first data layer, with the design layouts and a USD base.
 
+## Screenshots
+
+| Rates and favorites | Rate history | Converter |
+|---|---|---|
+| <img src="docs/screenshots/rates.png" width="260" alt="Rates list with search, filters and favorites"> | <img src="docs/screenshots/rate-detail.png" width="260" alt="USD to COP history with periods and chart"> | <img src="docs/screenshots/converter.png" width="260" alt="Converter from 100 USD to COP with quick amounts"> |
+
 ## Roadmap
 
 - [x] Domain models, repository contracts and use cases
