@@ -333,18 +333,18 @@ Cada PR parte de `master` con el anterior ya fusionado.
 
 **PR 3**
 
-- [ ] Test reducer: tras `Loaded`, con 100 USD → COP y tasa 3912.5, `result` es 391250 y `rate` es 3912.5.
-- [ ] Test reducer: con el importe vacío, `result` es `null` y `rate` mantiene su valor.
-- [ ] Test reducer: `SwapCurrencies` recalcula `rate` como tasa inversa.
-- [ ] Test reducer: `SelectQuickAmount(500)` deja `amountInput = "500"`, recalcula y emite `HideKeyboard`.
-- [ ] Test reducer: `selectedQuickAmount` es 100 con `100` y con `100,00`, y `null` con `101` o vacío.
-- [ ] `ConverterScreenTest`: el importe muestra 2 decimales sin foco y el texto escrito con foco.
-- [ ] `ConverterScreenTest`: intercambiar, tocar un monto rápido y elegir una divisa en la hoja envían su intent.
-- [ ] `ConverterScreenTest`: con el importe vacío se ven el resultado a cero y la línea de tasa.
-- [ ] `NavigationTest`: los cinco casos actuales siguen cubiertos con los textos nuevos.
-- [ ] La barra inferior tiene dos pestañas: "Inicio" y "Convertir".
-- [ ] `AmountField`, `CurrencyPicker` y `ConversionResult` ya no existen.
-- [ ] `README.md` marca como hechos la búsqueda en la lista y los layouts del diseño, y mantiene pendientes la variación, la fecha y la búsqueda en el conversor.
+- [x] Test reducer: tras `Loaded`, con 100 USD → COP y tasa 3912.5, `result` es 391250 y `rate` es 3912.5.
+- [x] Test reducer: con el importe vacío, `result` es `null` y `rate` mantiene su valor.
+- [x] Test reducer: `SwapCurrencies` recalcula `rate` como tasa inversa.
+- [x] Test reducer: `SelectQuickAmount(500)` deja `amountInput = "500"`, recalcula y emite `HideKeyboard`.
+- [x] Test reducer: `selectedQuickAmount` es 100 con `100` y con `100,00`, y `null` con `101` o vacío.
+- [x] `ConverterScreenTest`: el importe muestra 2 decimales sin foco y el texto escrito con foco.
+- [x] `ConverterScreenTest`: intercambiar, tocar un monto rápido y elegir una divisa en la hoja envían su intent.
+- [x] `ConverterScreenTest`: con el importe vacío se ven el resultado a cero y la línea de tasa.
+- [x] `NavigationTest`: los cinco casos actuales siguen cubiertos con los textos nuevos.
+- [x] La barra inferior tiene dos pestañas: "Inicio" y "Convertir".
+- [x] `AmountField`, `CurrencyPicker` y `ConversionResult` ya no existen.
+- [x] `README.md` marca como hechos la búsqueda en la lista y los layouts del diseño, y mantiene pendientes la variación, la fecha y la búsqueda en el conversor.
 
 ## Decisiones
 
