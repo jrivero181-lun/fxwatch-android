@@ -10,7 +10,7 @@ An Android app for tracking exchange rates and converting currencies, built with
 
 | Rates and favorites | Rate history | Converter |
 |---|---|---|
-| <img src="docs/screenshots/rates.png" width="260" alt="Rates list with search, filters and favorites"> | <img src="docs/screenshots/rate-detail.png" width="260" alt="USD to COP history with periods and chart"> | <img src="docs/screenshots/converter.png" width="260" alt="Converter from 100 USD to COP with quick amounts"> |
+| <img src="docs/screenshots/rates.webp" width="260" alt="Rates list with search, filters and favorites"> | <img src="docs/screenshots/rate-detail.webp" width="260" alt="USD to COP history with periods and chart"> | <img src="docs/screenshots/converter.webp" width="260" alt="Converter from 100 USD to COP with quick amounts"> |
 
 ## Roadmap
 
