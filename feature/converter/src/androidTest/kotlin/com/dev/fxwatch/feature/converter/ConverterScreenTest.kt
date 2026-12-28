@@ -1,7 +1,11 @@
 package com.dev.fxwatch.feature.converter
 
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -9,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.TextRange
 import androidx.test.platform.app.InstrumentationRegistry
 import com.dev.fxwatch.core.designsystem.theme.FxWatchTheme
 import java.math.BigDecimal
@@ -53,6 +58,31 @@ class ConverterScreenTest {
         field.performClick()
 
         field.assertTextEquals("100")
+    }
+
+    @Test
+    fun tappingTheFormattedAmountPutsTheCursorAtTheEndOfTheTypedText() {
+        val amountInput = "1000.5"
+        setScreen(previewResultState.copy(amountInput = amountInput))
+        val field = composeRule.onNodeWithContentDescription(sendLabel)
+
+        field.performClick()
+
+        field.assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(amountInput.length))
+        )
+    }
+
+    @Test
+    fun openingTheCurrencySheetClearsTheAmountFocus() {
+        setScreen(previewResultState)
+        val field = composeRule.onNodeWithContentDescription(sendLabel)
+        field.performClick()
+
+        composeRule.onNodeWithContentDescription(text(R.string.converter_currency_button, receiveLabel, "COP"))
+            .performClick()
+
+        field.assertIsNotFocused()
     }
 
     @Test

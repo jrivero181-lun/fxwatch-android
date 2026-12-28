@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -28,8 +29,9 @@ internal fun QuickAmounts(selected: Int?, onSelect: (Int) -> Unit, modifier: Mod
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ConverterState.QuickAmounts.forEach { amount ->
+                val label = remember(amount, locale) { amount.formatQuickAmount(locale) }
                 FxWatchFilterChip(
-                    label = amount.formatQuickAmount(locale),
+                    label = label,
                     selected = amount == selected,
                     onClick = { onSelect(amount) },
                     modifier = Modifier.height(36.dp)

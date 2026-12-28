@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -69,6 +70,12 @@ private fun ConverterContent(
 ) {
     // Which card opened the currency sheet; UI-only state, like the field focus
     var picking by rememberSaveable { mutableStateOf<PickerTarget?>(null) }
+    val focusManager = LocalFocusManager.current
+    // The sheet hides the keyboard, which would otherwise cover it
+    val openPicker = { target: PickerTarget ->
+        focusManager.clearFocus()
+        picking = target
+    }
 
     Column(
         modifier = modifier
@@ -83,7 +90,7 @@ private fun ConverterContent(
             amountInput = state.amountInput,
             currency = state.from,
             onAmountChange = { onIntent(ConverterIntent.AmountChanged(it)) },
-            onCurrencyClick = { picking = PickerTarget.FROM }
+            onCurrencyClick = { openPicker(PickerTarget.FROM) }
         )
         FilledIconButton(onClick = { onIntent(ConverterIntent.SwapCurrencies) }, modifier = Modifier.size(48.dp)) {
             Icon(
@@ -92,7 +99,7 @@ private fun ConverterContent(
                 modifier = Modifier.size(22.dp)
             )
         }
-        ReceiveAmountCard(state = state, onCurrencyClick = { picking = PickerTarget.TO })
+        ReceiveAmountCard(state = state, onCurrencyClick = { openPicker(PickerTarget.TO) })
         QuickAmounts(
             selected = state.selectedQuickAmount,
             onSelect = { onIntent(ConverterIntent.SelectQuickAmount(it)) },
